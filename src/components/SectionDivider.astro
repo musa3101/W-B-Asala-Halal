@@ -1,0 +1,52 @@
+---
+interface Props {
+  bg?: 'paper' | 'dark';
+  class?: string;
+}
+
+const { bg = 'paper', class: className = '' } = Astro.props;
+const bgClass = bg === 'dark' ? 'bg-[#0d0b0a]' : 'bg-paper';
+---
+
+<div
+  class={`w-full ${bgClass} ${className}`}
+  role="separator"
+  aria-hidden="true"
+>
+  <div class="max-w-5xl mx-auto px-6 sm:px-10 py-2 sm:py-3 flex items-center gap-3.5 sm:gap-5">
+    <!-- Trazo izquierdo rojo puro bandera de Marruecos (#C1272D) -->
+    <div
+      class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-[#C1272D]/85 to-[#C1272D]"
+    ></div>
+
+    <!-- Sello central SVG 1:1 (nunca se deforma en ningún tamaño de pantalla) -->
+    <svg
+      viewBox="0 0 44 44"
+      class="size-9 sm:size-10 shrink-0"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        cx="22"
+        cy="22"
+        r="20.5"
+        stroke="#C1272D"
+        stroke-opacity="0.32"
+        stroke-width="0.9"
+      />
+      <circle cx="22" cy="22" r="17" fill="#C1272D" />
+      <polygon
+        points="22,10.5 28.47,30.4 11.53,18.1 32.47,18.1 15.53,30.4"
+        stroke="#18A352"
+        stroke-width="1.65"
+        stroke-linejoin="round"
+        fill="none"
+      />
+    </svg>
+
+    <!-- Trazo derecho rojo puro bandera de Marruecos (#C1272D) -->
+    <div
+      class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-[#C1272D]/85 to-[#C1272D]"
+    ></div>
+  </div>
+</div>

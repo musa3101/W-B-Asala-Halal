@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+import WholesaleForm from '../components/WholesaleForm';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title={`Servicio para restaurantes y mayoristas — ${SITE.brandFullName}`}
+  description="Proveedor de carne halal para restaurantes y negocios de hostelería en Palma de Mallorca. Solicita el alta mayorista en Asalam Halal."
+>
+  <section class="hairline-b py-10 sm:py-16">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col gap-6">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted hover:text-burgundy transition-colors w-fit min-h-[44px]"
+      >
+        <span>←</span>
+        <span>Volver al inicio</span>
+      </a>
+
+      <div class="flex flex-col gap-4 max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
+          Hostelería y Mayoristas · {SITE.city}
+        </p>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-ink leading-[1.06] tracking-[-0.02em]">
+          Carne halal profesional para <span class="text-burgundy">restaurantes en Palma.</span>
+        </h1>
+        <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-[58ch]">
+          Si buscas un proveedor halal de confianza para tu restaurante o negocio de hostelería en Palma de Mallorca, en <strong>{SITE.brandFullName}</strong> podemos ayudarte.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 hairline-b bg-paper-alt/40">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold tracking-[0.14em] text-gold">01</span>
+        <h2 class="font-serif text-2xl font-semibold text-ink">Cortes a medida</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Preparamos ternera, cordero y pollo adaptados a cocina mallorquina, marroquí y otras especialidades.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold tracking-[0.14em] text-gold">02</span>
+        <h2 class="font-serif text-2xl font-semibold text-ink">Precios personalizados</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Tarifas ajustadas al volumen y frecuencia de tu cocina con atención directa desde nuestra carnicería.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold tracking-[0.14em] text-gold">03</span>
+        <h2 class="font-serif text-2xl font-semibold text-ink">Área privada online</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Al darte de alta podrás consultar catálogo, precios personalizados y realizar pedidos de forma cómoda online.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-20">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Alta mayorista</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">
+          Solicita tu acceso
+        </h2>
+        <p class="text-sm sm:text-base text-ink-muted leading-relaxed">
+          Rellena el formulario y nos pondremos en contacto contigo para activar tu acceso a nuestra área privada de pedidos.
+        </p>
+        <p class="text-xs text-ink-muted pt-2">
+          Si lo prefieres, llámanos directamente al{' '}
+          <a href={SITE.contact.phoneHref} class="text-burgundy font-semibold underline">
+            {SITE.contact.phoneDisplay}
+          </a>.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7">
+        <WholesaleForm client:visible whatsappIntl={SITE.testingWhatsApp.numberIntl} />
+      </div>
+    </div>
+  </section>
+</Layout>

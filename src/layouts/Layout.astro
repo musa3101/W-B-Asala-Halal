@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import ImmersiveFullscreenNav from '../components/ui/ImmersiveFullscreenNav';
+import DitheredFooter from '../components/ui/DitheredFooter';
+import { SITE, NAV_LINKS } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  transparentHeader?: boolean;
+}
+
+const {
+  title = `${SITE.brandFullName} — Palma de Mallorca`,
+  description = SITE.description,
+  transparentHeader = false,
+} = Astro.props;
+
+const MENU_LINKS = [
+  { label: 'Inicio', href: '/#inicio' },
+  ...NAV_LINKS.slice(0, 2),
+  { label: 'Catálogo', href: '/catalogo' },
+  ...NAV_LINKS.slice(2),
+];
+---
+
+<!doctype html>
+<html lang="es" class={transparentHeader ? 'bg-[#0d0b0a]' : 'bg-paper'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={transparentHeader ? '#0d0b0a' : '#F6F2EC'} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/brand/asalam-logo-color-600w.webp" />
+  </head>
+  <body class={`min-h-dvh flex flex-col text-ink selection:bg-burgundy selection:text-white ${transparentHeader ? 'bg-[#0d0b0a]' : 'bg-paper'}`}>
+    <!-- Menú inmersivo fullscreen 21st.dev (móvil, iPad y ordenador) -->
+    <ImmersiveFullscreenNav
+      client:load
+      brandFullName={SITE.brandFullName}
+      links={MENU_LINKS}
+      transparentHeader={transparentHeader}
+      overlayBg="#101014"
+      clipOrigin="left"
+    />
+
+    <main class={`flex-1 ${transparentHeader ? '' : 'pt-16 md:pt-20'}`}>
+      <slot />
+    </main>
+
+    <!-- Footer con trama animada 21st.dev -->
+    <DitheredFooter client:visible />
+  </body>
+</html>

@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout title={`Aviso Legal — ${SITE.brandFullName}`}>
+  <section class="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col gap-6">
+    <a href="/" class="inline-flex items-center text-xs font-semibold uppercase tracking-[0.14em] text-burgundy hover:underline min-h-[44px] w-fit">
+      ← Volver al inicio
+    </a>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">Aviso Legal</h1>
+    <div class="flex flex-col gap-4 text-sm sm:text-base text-ink/85 leading-relaxed">
+      <p>
+        En cumplimiento de la Ley 34/2002 (LSSI-CE), se informa que este sitio web corresponde a{' '}
+        <strong>{SITE.brandFullName}</strong>:
+      </p>
+      <ul class="list-disc pl-5 flex flex-col gap-1.5">
+        <li><strong>Titular ({SITE.legalProvisional.legalForm}):</strong> {SITE.legalProvisional.holderName}</li>
+        <li><strong>NIF / DNI:</strong> {SITE.legalProvisional.taxId}</li>
+        <li><strong>Domicilio:</strong> {SITE.legalProvisional.city}</li>
+        <li><strong>Teléfono:</strong> {SITE.contact.phoneDisplay}</li>
+        <li><strong>Correo electrónico:</strong> {SITE.legalProvisional.email}</li>
+      </ul>
+      <h2 class="font-serif text-2xl font-semibold text-ink pt-4">Propiedad intelectual</h2>
+      <p>
+        Los contenidos, textos, logotipos e imágenes de esta web pertenecen a su titular y no pueden reproducirse sin autorización previa.
+      </p>
+    </div>
+  </section>
+</Layout>

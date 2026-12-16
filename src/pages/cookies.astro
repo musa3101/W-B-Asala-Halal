@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout title={`Política de Cookies — ${SITE.brandFullName}`}>
+  <section class="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col gap-6">
+    <a href="/" class="inline-flex items-center text-xs font-semibold uppercase tracking-[0.14em] text-burgundy hover:underline min-h-[44px] w-fit">
+      ← Volver al inicio
+    </a>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">Política de Cookies</h1>
+    <div class="flex flex-col gap-4 text-sm sm:text-base text-ink/85 leading-relaxed">
+      <p>
+        Actualmente este sitio web de <strong>{SITE.brandFullName}</strong> no utiliza cookies publicitarias ni de seguimiento analítico.
+      </p>
+      <p>
+        Al pulsar enlaces externos (como Google Maps o WhatsApp), dichos servicios de terceros aplicarán sus propias políticas de cookies y privacidad.
+      </p>
+    </div>
+  </section>
+</Layout>

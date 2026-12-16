@@ -1,0 +1,191 @@
+import { useRef, type CSSProperties, type PointerEvent } from 'react';
+import { SITE } from '../../data/site';
+
+const DITHER =
+  "url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27360%27%20height%3D%27240%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.04%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%270.96%27%20stop-color%3D%27%23fff%27%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.45%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%20result%3D%27n%27%2F%3E%3CfeColorMatrix%20in%3D%27n%27%20type%3D%27matrix%27%20values%3D%271%200%200%200%200%201%200%200%200%200%201%200%200%200%200%200%200%200%200%201%27%20result%3D%27ng%27%2F%3E%3CfeComposite%20in%3D%27SourceGraphic%27%20in2%3D%27ng%27%20operator%3D%27arithmetic%27%20k2%3D%270.5%27%20k3%3D%270.5%27%20result%3D%27s%27%2F%3E%3CfeComponentTransfer%20in%3D%27s%27%20result%3D%27t%27%3E%3CfeFuncR%20type%3D%27discrete%27%20tableValues%3D%270%201%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeColorMatrix%20in%3D%27t%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%201%200%200%200%200%200.5%200%200%200%200%200%201%200%200%200%200%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27url%28%23g%29%27%20filter%3D%27url%28%23f%29%27%2F%3E%3C%2Fsvg%3E')";
+
+const GRID = 'radial-gradient(circle, #000 0.9px, transparent 1.3px)';
+
+const STYLES = `
+.df-field { position: absolute; inset: 0; }
+.df-field.df-lit {
+  -webkit-mask-image: radial-gradient(circle 190px at var(--df-x, 50%) var(--df-y, 50%), #000 35%, rgb(0 0 0 / .22) 100%);
+  mask-image: radial-gradient(circle 190px at var(--df-x, 50%) var(--df-y, 50%), #000 35%, rgb(0 0 0 / .22) 100%);
+}
+.df-dots {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: calc(100% + 360px);
+  background: var(--df-accent);
+  opacity: 0.52;
+  -webkit-mask-image: ${GRID}, ${DITHER};
+  mask-image: ${GRID}, ${DITHER};
+  -webkit-mask-size: 4px 4px, 360px 240px;
+  mask-size: 4px 4px, 360px 240px;
+  -webkit-mask-repeat: repeat, repeat-x;
+  mask-repeat: repeat, repeat-x;
+  -webkit-mask-position: 0 0, left bottom;
+  mask-position: 0 0, left bottom;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .df-dots { animation: df-drift 40s linear infinite; }
+  @supports (animation-timeline: view()) {
+    .df-band { view-timeline: --df-band; }
+    .df-mark { animation: df-rise linear both; animation-timeline: --df-band; animation-range: entry 20% entry 100%; }
+  }
+}
+@keyframes df-drift { to { translate: -360px 0; } }
+@keyframes df-rise { from { translate: 0 26%; } }
+`;
+
+const NAV_ITEMS = [
+  { label: 'Inicio', href: '/#inicio' },
+  { label: 'Sobre nosotros', href: '/#nosotros' },
+  { label: 'Nuestros productos', href: '/#productos' },
+  { label: 'Catálogo', href: '/catalogo' },
+  { label: 'Restaurantes', href: '/mayoristas' },
+  { label: 'Contacto', href: '/#contacto' },
+];
+
+const LEGAL_ITEMS = [
+  { label: 'Aviso legal', href: '/aviso-legal' },
+  { label: 'Política de privacidad', href: '/privacidad' },
+  { label: 'Política de cookies', href: '/cookies' },
+];
+
+export default function DitheredFooter() {
+  const field = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || !field.current) return;
+    const el = field.current;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      el.style.setProperty('--df-x', `${x}px`);
+      el.style.setProperty('--df-y', `${y}px`);
+      el.classList.add('df-lit');
+    });
+  };
+
+  const onLeave = () => {
+    cancelAnimationFrame(frame.current);
+    field.current?.classList.remove('df-lit');
+  };
+
+  const toTop = () =>
+    window.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+
+  return (
+    <footer
+      className="overflow-hidden border-t border-white/10 bg-[#0d0b0a] text-paper"
+      style={{ '--df-accent': '#CFA05C' } as CSSProperties}
+    >
+      <style>{STYLES}</style>
+
+      {/* Bloque superior con aire generoso */}
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-20 pb-8 sm:pt-24 sm:pb-10 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14 items-start">
+        {/* Centro en desktop / Arriba en móvil: Logo con aire + mini eslogan */}
+        <div className="col-span-2 md:col-span-1 md:order-2 flex flex-col items-center text-center gap-5 pb-2 md:pb-0">
+          <a href="/" aria-label={SITE.brandFullName} className="inline-block">
+            <img
+              src="/brand/asalam-logo-blanco-sin-fondo.webp"
+              alt="Carnicería Asalam Halal"
+              width="176"
+              height="109"
+              className="h-20 sm:h-24 w-auto object-contain"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <p className="max-w-[28ch] text-xs sm:text-sm leading-relaxed text-paper/65">
+            Desde 2018 acercando carne halal de confianza y trato cercano en Palma de Mallorca.
+          </p>
+        </div>
+
+        {/* Izquierda: Navegación */}
+        <nav aria-label="Navegación" className="md:order-1 flex flex-col gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light">
+            Navegación
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={item.href}
+                  className="text-sm text-paper/75 hover:text-white transition-colors inline-flex min-h-[36px] items-center"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Derecha (móvil y desktop): Avisos legales + copyright integrado */}
+        <nav aria-label="Avisos legales" className="md:order-3 flex flex-col items-end text-right gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light">
+            Avisos legales
+          </p>
+          <ul className="flex flex-col items-end gap-1.5">
+            {LEGAL_ITEMS.map((item) => (
+              <li key={item.label}>
+                <a
+                  href={item.href}
+                  className="text-sm text-paper/75 hover:text-white transition-colors inline-flex min-h-[36px] items-center"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href={SITE.contact.phoneHref}
+            className="mt-2 text-xs uppercase tracking-[0.12em] text-paper/80 hover:text-gold-light transition-colors"
+          >
+            Tel. {SITE.contact.phoneDisplay}
+          </a>
+          <p className="text-[11px] text-paper/40 pt-1">
+            © {new Date().getFullYear()} {SITE.brandFullName}
+          </p>
+        </nav>
+      </div>
+
+      {/* Botón Volver arriba discreto encima de la animación, a la derecha */}
+      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-3 flex justify-end">
+        <button
+          type="button"
+          onClick={toTop}
+          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-paper/65 hover:text-white transition-colors cursor-pointer min-h-[36px]"
+        >
+          <span>Volver arriba</span>
+          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6" />
+          </svg>
+        </button>
+      </div>
+
+      {/* Banda animada sola hasta el borde inferior con "Asalam Halal" grande y grueso en burdeos */}
+      <div
+        aria-hidden="true"
+        className="df-band relative h-48 sm:h-64 md:h-76 overflow-hidden safe-bottom"
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+      >
+        <div ref={field} className="df-field">
+          <div className="df-dots" />
+        </div>
+        <p className="df-mark pointer-events-none absolute bottom-3 sm:bottom-4 inset-x-0 text-center select-none font-display italic text-[clamp(3.6rem,15.4vw,12.5rem)] font-black leading-[0.88] tracking-[-0.025em] text-[#7A1622] drop-shadow-[0_6px_26px_rgba(13,11,10,0.95)] whitespace-nowrap px-2">
+          Asalam Halal
+        </p>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout title={`Política de Privacidad — ${SITE.brandFullName}`}>
+  <section class="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col gap-6">
+    <a href="/" class="inline-flex items-center text-xs font-semibold uppercase tracking-[0.14em] text-burgundy hover:underline min-h-[44px] w-fit">
+      ← Volver al inicio
+    </a>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">Política de Privacidad</h1>
+    <div class="flex flex-col gap-4 text-sm sm:text-base text-ink/85 leading-relaxed">
+      <p>
+        <strong>Responsable del tratamiento:</strong> {SITE.legalProvisional.holderName} ({SITE.brandFullName}), NIF {SITE.legalProvisional.taxId}, {SITE.legalProvisional.city}. Contacto: {SITE.legalProvisional.email}.
+      </p>
+      <p>
+        <strong>Finalidad:</strong> atender consultas de clientes particulares y solicitudes de alta mayorista para restaurantes iniciadas voluntariamente mediante contacto directo o WhatsApp.
+      </p>
+      <p>
+        <strong>Derechos:</strong> puedes solicitar el acceso, rectificación o supresión de tus datos escribiendo a {SITE.legalProvisional.email}.
+      </p>
+    </div>
+  </section>
+</Layout>

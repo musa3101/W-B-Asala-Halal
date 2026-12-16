@@ -1,0 +1,16 @@
+{
+  "name": "Carnicería Asalam Halal",
+  "short_name": "Asalam Halal",
+  "description": "Carnicería halal en Palma de Mallorca desde 2018. Particulares y servicio mayorista para restaurantes.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF7F5",
+  "theme_color": "#7C101A",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

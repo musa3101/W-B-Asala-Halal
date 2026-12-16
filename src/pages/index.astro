@@ -1,0 +1,207 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AboutStory from '../components/AboutStory';
+import MeatOrbitCarousel from '../components/ui/MeatOrbitCarousel';
+import SectionDivider from '../components/SectionDivider.astro';
+import { SITE } from '../data/site';
+import { FEATURED_MEATS } from '../data/catalog';
+
+const HERO_SLIDES = [
+  {
+    src: '/hero/hero-01.webp',
+    alt: 'Carnicero preparando corte de carne halal seleccionada',
+    position: 'object-center',
+  },
+  {
+    src: '/hero/hero-02.webp',
+    alt: 'Mostrador fresco de Carnicería Asalam Halal en Palma de Mallorca',
+    position: 'object-center',
+  },
+  {
+    src: '/hero/hero-03.webp',
+    alt: 'Corte tomahawk halal de primera calidad',
+    position: 'object-center',
+  },
+  {
+    src: '/hero/hero-04.webp',
+    alt: 'Selección de cortes frescos halal sobre pizarra',
+    position: 'object-center',
+  },
+  {
+    src: '/hero/hero-05.webp',
+    alt: 'Corte artesanal de costillar halal con romero',
+    position: 'object-center',
+  },
+  {
+    src: '/hero/hero-06.webp',
+    alt: 'Carnicero mostrando pieza seleccionada halal',
+    position: 'object-center',
+  },
+];
+---
+
+<Layout transparentHeader={true}>
+  <!-- HERO FOTOGRÁFICO A ANCHO COMPLETO SOBRE NEGRO CON CROSSFADE CINEMATOGRÁFICO -->
+  <section
+    id="inicio"
+    class="relative w-full min-h-[calc(100lvh+48px)] sm:min-h-[100lvh] overflow-hidden bg-[#0d0b0a] flex flex-col justify-end"
+    aria-label="Presentación principal"
+  >
+    <!-- Fotos a ancho completo (sin franjas laterales) fundidas suavemente arriba y abajo hacia el negro -->
+    <div
+      class="absolute inset-x-0 top-12 bottom-24 sm:top-0 sm:bottom-0 pointer-events-none"
+      aria-hidden="true"
+    >
+      <div class="relative w-full h-full">
+        {HERO_SLIDES.map((slide, idx) => (
+          <img
+            src={slide.src}
+            alt={slide.alt}
+            data-hero-slide={idx}
+            style="transition: opacity 1800ms cubic-bezier(0.4, 0, 0.2, 1), transform 7000ms cubic-bezier(0.22, 1, 0.36, 1); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%);"
+            class={`hero-slide absolute inset-0 w-full h-full object-cover ${slide.position} will-change-[opacity,transform] ${
+              idx === 0 ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.04] z-0'
+            }`}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            fetchpriority={idx === 0 ? 'high' : 'auto'}
+            decoding="async"
+          />
+        ))}
+      </div>
+    </div>
+
+    <!-- Fundido inferior suave para lectura nítida -->
+    <div
+      class="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Contenido único del Hero: Título + Subtítulo corto en 1 línea centrados abajo -->
+    <div class="relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-12 flex flex-col items-center text-center">
+      <div class="max-w-2xl flex flex-col items-center gap-2">
+        <h1 class="font-serif text-[1.85rem] sm:text-5xl lg:text-[3.25rem] font-semibold text-white leading-[1.06] tracking-[-0.02em]">
+          Carnicería Halal en Palma de Mallorca
+        </h1>
+        <p class="text-xs sm:text-sm uppercase tracking-[0.14em] text-white/75 font-medium">
+          Tradición y corte halal desde 2018
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Separador Marruecos entre Hero y Sobre nosotros -->
+  <SectionDivider class="pt-8 pb-0" />
+
+  <!-- 01 / SOBRE NOSOTROS (Efecto 21st.dev palabra por palabra + foto del dueño) -->
+  <AboutStory
+    client:visible
+    tagline={SITE.tagline}
+    imageSrc="/about/dueno.webp"
+    imageAlt="Mohammed, fundador de Carnicería Asalam Halal en Palma de Mallorca"
+  />
+
+  <!-- Separador Marruecos entre Sobre nosotros y Nuestros productos -->
+  <SectionDivider />
+
+  <!-- 02 / NUESTROS PRODUCTOS (Carrusel orbital GSAP + botón a /catalogo en nueva pestaña) -->
+  <MeatOrbitCarousel client:visible items={FEATURED_MEATS} />
+
+  <!-- Separador Marruecos antes de Mayoristas -->
+  <SectionDivider class="pb-8" />
+
+  <!-- 03 / SUBSECCIÓN PEQUEÑA MAYORISTAS -->
+  <section id="mayoristas" class="bg-burgundy text-paper py-16 sm:py-24">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex flex-col gap-2 max-w-xl">
+        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-light">
+          03 · Hostelería y Restaurantes
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-white leading-[1.1]">
+          ¿Tienes un restaurante?
+        </h2>
+        <p class="text-sm sm:text-base text-paper/80 leading-relaxed">
+          En Asalam Halal damos servicio directo de carne halal para restaurantes y hostelería en Palma de Mallorca.
+        </p>
+      </div>
+
+      <a
+        href="/mayoristas"
+        class="shrink-0 inline-flex items-center justify-center gap-3 px-7 py-4 min-h-[50px] bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-light hover:text-ink active:scale-[0.97] transition-[background-color,transform] duration-200"
+      >
+        <span>Servicio para restaurantes</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Separador Marruecos entre Mayoristas y Contacto -->
+  <SectionDivider class="pt-8" />
+
+  <!-- 04 / CONTACTO DIRECTO -->
+  <section id="contacto" class="bg-paper py-20 sm:py-28">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <div class="lg:col-span-4 flex flex-col gap-2">
+        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">04 · Contacto</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">
+          Encuéntranos en Palma
+        </h2>
+      </div>
+
+      <div class="lg:col-span-8 hairline-t">
+        <a
+          href={SITE.contact.phoneHref}
+          class="py-5 hairline-b flex items-center justify-between gap-4 group"
+        >
+          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Teléfono</span>
+          <span class="font-serif text-2xl sm:text-3xl font-semibold text-burgundy group-hover:underline">
+            {SITE.contact.phoneDisplay}
+          </span>
+        </a>
+
+        <a
+          href={`mailto:${SITE.contact.email}`}
+          class="py-5 hairline-b flex items-center justify-between gap-4 group"
+        >
+          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Email</span>
+          <span class="text-sm sm:text-base font-medium text-ink group-hover:text-burgundy break-all text-right">
+            {SITE.contact.email}
+          </span>
+        </a>
+
+        <a
+          href={SITE.contact.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-5 hairline-b flex items-center justify-between gap-4 group"
+        >
+          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Ubicación</span>
+          <span class="text-sm sm:text-base font-medium text-ink group-hover:text-burgundy text-right">
+            {SITE.contact.cityLabel} · Ver en Maps ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hero-slide]'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (slides.length > 1 && !reducedMotion) {
+      let current = 0;
+      window.setInterval(() => {
+        const prev = slides[current];
+        const nextIndex = (current + 1) % slides.length;
+        const next = slides[nextIndex];
+
+        prev.classList.remove('opacity-100', 'scale-100', 'z-10');
+        prev.classList.add('opacity-0', 'scale-[1.04]', 'z-0');
+
+        next.classList.remove('opacity-0', 'scale-[1.04]', 'z-0');
+        next.classList.add('opacity-100', 'scale-100', 'z-10');
+
+        current = nextIndex;
+      }, 5500);
+    }
+  </script>
+</Layout>
