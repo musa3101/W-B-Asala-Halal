@@ -3,22 +3,88 @@ import Layout from '../layouts/Layout.astro';
 import { SITE } from '../data/site';
 ---
 
-<Layout title={`Política de Privacidad — ${SITE.brandFullName}`}>
-  <section class="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col gap-6">
-    <a href="/" class="inline-flex items-center text-xs font-semibold uppercase tracking-[0.14em] text-burgundy hover:underline min-h-[44px] w-fit">
-      ← Volver al inicio
-    </a>
-    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">Política de Privacidad</h1>
-    <div class="flex flex-col gap-4 text-sm sm:text-base text-ink/85 leading-relaxed">
-      <p>
-        <strong>Responsable del tratamiento:</strong> {SITE.legalProvisional.holderName} ({SITE.brandFullName}), NIF {SITE.legalProvisional.taxId}, {SITE.legalProvisional.city}. Contacto: {SITE.legalProvisional.email}.
-      </p>
-      <p>
-        <strong>Finalidad:</strong> atender consultas de clientes particulares y solicitudes de alta mayorista para restaurantes iniciadas voluntariamente mediante contacto directo o WhatsApp.
-      </p>
-      <p>
-        <strong>Derechos:</strong> puedes solicitar el acceso, rectificación o supresión de tus datos escribiendo a {SITE.legalProvisional.email}.
-      </p>
+<Layout
+  title={`Política de Privacidad — ${SITE.brandFullName}`}
+  description={`Información sobre protección de datos personales (RGPD y LOPDGDD) de ${SITE.brandFullName}.`}
+>
+  <article class="bg-paper py-12 sm:py-20">
+    <div class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
+      <header class="flex flex-col gap-2.5 pb-6 border-b border-hairline">
+        <span class="t-eyebrow text-gold">
+          Información legal
+        </span>
+        <h1 class="t-h1 text-ink">
+          Política de Privacidad
+        </h1>
+      </header>
+
+      <div class="divide-y divide-hairline t-legal text-ink/82 max-w-[65ch]">
+        <section class="pb-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            1. Responsable del tratamiento
+          </h2>
+          <p>
+            De conformidad con el Reglamento General de Protección de Datos (RGPD UE 2016/679) y la LOPDGDD 3/2018, el responsable es <strong>{SITE.legalProvisional.holderName}</strong> ({SITE.brandFullName}), NIF {SITE.legalProvisional.taxId}, con domicilio en {SITE.legalProvisional.city} y correo{' '}
+            <a href={`mailto:${SITE.legalProvisional.email}`} class="text-burgundy font-medium hover:underline">
+              {SITE.legalProvisional.email}
+            </a>.
+          </p>
+        </section>
+
+        <section class="py-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            2. Finalidad y base legal
+          </h2>
+          <p>
+            Esta web no dispone de cuentas de usuario ni almacena bases de datos de clientes. Únicamente tratamos los datos que nos envías voluntariamente por correo electrónico, teléfono o WhatsApp para responder consultas, gestionar encargos en tienda o tramitar solicitudes de hostelería.
+          </p>
+          <p>
+            La base legal es tu consentimiento al iniciar el contacto y, en su caso, la gestión de una relación comercial o precontractual.
+          </p>
+        </section>
+
+        <section class="py-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            3. Conservación y cesión de datos
+          </h2>
+          <p>
+            Conservamos tus datos solo durante el tiempo necesario para atender tu solicitud o cumplir las obligaciones legales aplicables. No cedemos datos a terceros salvo obligación legal.
+          </p>
+        </section>
+
+        <section class="py-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            4. Tus derechos
+          </h2>
+          <p>
+            Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a{' '}
+            <a href={`mailto:${SITE.legalProvisional.email}`} class="text-burgundy font-medium hover:underline">
+              {SITE.legalProvisional.email}
+            </a>. También tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (
+            <a
+              href="https://www.aepd.es"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-burgundy font-medium hover:underline"
+            >
+              www.aepd.es
+            </a>
+            ).
+          </p>
+        </section>
+      </div>
+
+      <!-- Minibotón centrado al final (44px táctil): vuelve al footer conservando la memoria -->
+      <div class="pt-4 flex justify-center">
+        <a
+          href="/"
+          data-smart-back
+          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Volver atrás</span>
+        </a>
+      </div>
     </div>
-  </section>
+  </article>
 </Layout>

@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import WholesaleForm from '../components/WholesaleForm';
+import HospitalityShowcase from '../components/HospitalityShowcase';
+import HospitalitySteps from '../components/HospitalitySteps';
+import DotCount from '../components/ui/DotCount';
 import { SITE } from '../data/site';
 ---
 
@@ -8,78 +11,52 @@ import { SITE } from '../data/site';
   title={`Servicio para restaurantes y mayoristas — ${SITE.brandFullName}`}
   description="Proveedor de carne halal para restaurantes y negocios de hostelería en Palma de Mallorca. Solicita el alta mayorista en Asalam Halal."
 >
-  <section class="hairline-b py-10 sm:py-16">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col gap-6">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted hover:text-burgundy transition-colors w-fit min-h-[44px]"
-      >
-        <span>←</span>
-        <span>Volver al inicio</span>
-      </a>
+  <!-- Intro ágil (~1.5s) solo al entrar por primera vez a /mayoristas -->
+  <DotCount client:only="react" variant="subpage" sessionKey="asalam:intro-mayoristas" />
 
-      <div class="flex flex-col gap-4 max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-          Hostelería y Mayoristas · {SITE.city}
-        </p>
-        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-ink leading-[1.06] tracking-[-0.02em]">
-          Carne halal profesional para <span class="text-burgundy">restaurantes en Palma.</span>
-        </h1>
-        <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-[58ch]">
-          Si buscas un proveedor halal de confianza para tu restaurante o negocio de hostelería en Palma de Mallorca, en <strong>{SITE.brandFullName}</strong> podemos ayudarte.
-        </p>
-      </div>
-    </div>
-  </section>
+  <!-- Cabecera con foto de ambiente nítida, sin botón (scroll natural a pasos) -->
+  <HospitalityShowcase
+    client:load
+    variant="page"
+    mobileSrc="/hosteleria/fondo-movil.jpg"
+    desktopSrc="/hosteleria/fondo-tablet.jpg"
+  />
 
-  <section class="py-12 sm:py-16 hairline-b bg-paper-alt/40">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="flex flex-col gap-2">
-        <span class="text-xs font-semibold tracking-[0.14em] text-gold">01</span>
-        <h2 class="font-serif text-2xl font-semibold text-ink">Cortes a medida</h2>
-        <p class="text-sm text-ink-muted leading-relaxed">
-          Preparamos ternera, cordero y pollo adaptados a cocina mallorquina, marroquí y otras especialidades.
-        </p>
-      </div>
+  <!-- 3 pasos en horizontal (crema cálido) -->
+  <HospitalitySteps client:visible />
 
-      <div class="flex flex-col gap-2">
-        <span class="text-xs font-semibold tracking-[0.14em] text-gold">02</span>
-        <h2 class="font-serif text-2xl font-semibold text-ink">Precios personalizados</h2>
-        <p class="text-sm text-ink-muted leading-relaxed">
-          Tarifas ajustadas al volumen y frecuencia de tu cocina con atención directa desde nuestra carnicería.
-        </p>
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <span class="text-xs font-semibold tracking-[0.14em] text-gold">03</span>
-        <h2 class="font-serif text-2xl font-semibold text-ink">Área privada online</h2>
-        <p class="text-sm text-ink-muted leading-relaxed">
-          Al darte de alta podrás consultar catálogo, precios personalizados y realizar pedidos de forma cómoda online.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-12 sm:py-20">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-      <div class="lg:col-span-5 flex flex-col gap-3">
-        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Alta mayorista</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">
-          Solicita tu acceso
+  <!-- Alta de restaurantes: estilo oscuro minimalista fundido con el footer -->
+  <section
+    id="alta"
+    class="bg-[#0d0b0a] text-paper py-14 sm:py-20 scroll-mt-20 overflow-x-clip"
+    aria-labelledby="alta-title"
+  >
+    <div class="max-w-xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col gap-2.5 mb-8">
+        <h2
+          id="alta-title"
+          data-i18n="hospitality.formTitle"
+          class="t-h2 text-paper"
+        >
+          Solicita tu alta
         </h2>
-        <p class="text-sm sm:text-base text-ink-muted leading-relaxed">
-          Rellena el formulario y nos pondremos en contacto contigo para activar tu acceso a nuestra área privada de pedidos.
-        </p>
-        <p class="text-xs text-ink-muted pt-2">
-          Si lo prefieres, llámanos directamente al{' '}
-          <a href={SITE.contact.phoneHref} class="text-burgundy font-semibold underline">
-            {SITE.contact.phoneDisplay}
-          </a>.
+        <p data-i18n="hospitality.formSubtitle" class="t-body text-paper/75">
+          Déjanos los datos de tu restaurante y nos pondremos en contacto contigo.
         </p>
       </div>
 
-      <div class="lg:col-span-7">
-        <WholesaleForm client:visible whatsappIntl={SITE.testingWhatsApp.numberIntl} />
+      <WholesaleForm client:visible email={SITE.contact.email} />
+
+      <!-- Único botón «Volver atrás» centrado al final (44px táctil) -->
+      <div class="pt-10 flex justify-center">
+        <a
+          href="/#mayoristas"
+          data-smart-back
+          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-paper/30 text-paper/90 text-xs font-semibold uppercase tracking-[0.14em] hover:border-paper hover:bg-paper hover:text-ink active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
+        >
+          <span aria-hidden="true" class="rtl:rotate-180">←</span>
+          <span data-i18n="hospitality.form.back">Volver atrás</span>
+        </a>
       </div>
     </div>
   </section>

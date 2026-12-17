@@ -1,0 +1,326 @@
+import type { TranslationDictionary } from './types';
+
+export const fr: TranslationDictionary = {
+  meta: {
+    homeTitle: 'Boucherie Asalam Halal — Palma de Majorque',
+    homeDescription:
+      'Boucherie halal à Palma de Majorque depuis 2018. Morceaux sélectionnés pour particuliers et service professionnel pour restaurants et hôtellerie.',
+    catalogTitle: 'Catalogue produits — Boucherie Asalam Halal',
+    mayoristasTitle: 'Service restaurants et professionnels — Boucherie Asalam Halal',
+  },
+  nav: {
+    home: 'Accueil',
+    about: 'À propos',
+    products: 'Nos produits',
+    contact: 'Contact',
+    openMenu: 'Ouvrir le menu',
+    closeMenu: 'Fermer le menu',
+    languageLabel: 'Langue',
+    chooseLanguage: 'Choisissez votre langue',
+    back: 'Retour',
+    wholesaleQuestion: 'Vous avez un restaurant ou un commerce ?',
+    wholesaleCta: 'Espace pro',
+  },
+  hero: {
+    title: 'Boucherie Halal à Palma de Majorque',
+    subtitle: 'Tradition et découpe halal depuis 2018',
+  },
+  about: {
+    kicker: '01 · À propos',
+    tagline: 'Depuis 2018, proches de nos clients.',
+    paragraphs: [
+      'Asalam Halal est née à Palma de Majorque en 2018 avec l’envie d’offrir une viande halal de qualité à la communauté musulmane de notre ville. Depuis, nous sélectionnons des produits de confiance avec un accueil chaleureux, portes ouvertes à tous.',
+      'Nous servons aujourd’hui aussi bien les particuliers que les restaurants et professionnels de la restauration — des tables locales majorquines aux restaurants marocains et autres cuisines qui nous font confiance.',
+      'Nous continuons d’avancer fidèles à ce qui nous a guidés depuis le premier jour : qualité, proximité et confiance.',
+    ],
+  },
+  products: {
+    kicker: '02 · Nos produits',
+    titlePrefix: 'L’art de la',
+    titleAccent: 'découpe halal.',
+    prevCut: 'Coupe précédente',
+    nextCut: 'Coupe suivante',
+    chooseCut: 'Choisir une coupe',
+    catalogKicker: 'Catalogue · 19 coupes',
+    catalogTitle: 'Toute notre boucherie, en détail.',
+    catalogFamilies: 'Bœuf · Agneau · Volaille · Préparations',
+    catalogCta: 'Voir tout le catalogue',
+  },
+  hospitality: {
+    teaserKicker: '03 · Restauration',
+    teaserTitle: 'Vous avez un restaurant ?',
+    teaserSubtitle: 'Nous préparons la viande halal selon les exigences de votre cuisine.',
+    teaserCta: 'Service restaurants',
+    pageTitlePrefix: 'Viande halal',
+    pageTitleAccent: 'pour votre cuisine.',
+    pageSubtitle: 'En direct de notre boucherie pour les restaurants et professionnels de Palma.',
+    stepsTitle: 'Comment nous travaillons',
+    steps: [
+      {
+        title: 'Vous passez commande',
+        desc: 'Indiquez-nous simplement les besoins de votre cuisine.',
+      },
+      {
+        title: 'Nous la préparons',
+        desc: 'À la demande, avec la fraîcheur et le soin habituels.',
+      },
+      {
+        title: 'Livraison ou retrait',
+        desc: 'Livraison directe dans votre restaurant ou retrait en boucherie.',
+      },
+    ],
+    formTitle: 'Demander un compte pro',
+    formSubtitle: 'Laissez-nous les coordonnées de votre restaurant et nous vous contacterons.',
+    form: {
+      name: 'Nom',
+      namePlaceholder: 'Marc Laurent',
+      nameError: 'Indiquez votre nom.',
+      email: 'E-mail',
+      emailPlaceholder: 'contact@votrerestaurant.fr',
+      emailPrivacy: 'Nous ne partagerons jamais votre adresse e-mail.',
+      phone: 'Téléphone',
+      phonePlaceholder: '600 123 456',
+      phoneError: 'Indiquez un numéro de téléphone.',
+      zone: 'Zone',
+      restaurant: 'Restaurant',
+      restaurantPlaceholder: 'Ex. Restaurant Al-Andalus',
+      restaurantError: 'Indiquez le nom du restaurant.',
+      address: 'Adresse',
+      addressPlaceholder: 'Ex. Plaza Progreso, 12',
+      addressError: 'Indiquez l’adresse de l’établissement.',
+      submit: 'Envoyer la demande',
+      back: 'Retour',
+      sentStatus: 'E-mail prêt avec vos informations.',
+      openGmailWeb: 'Ouvrir dans Gmail Web ↗',
+      mailSubjectPrefix: 'Compte pro restaurant',
+      mailIntro:
+        'Bonjour Asalam Halal, je souhaite obtenir des informations pour inscrire mon restaurant au service professionnel.',
+    },
+  },
+  reviews: {
+    title: 'Ce que disent nos clients',
+    onGoogleMaps: 'sur Google Maps',
+    googleReviewLabel: 'Avis Google',
+    readMore: 'Lire plus d’avis',
+    prevAria: 'Faire défiler les avis à gauche',
+    nextAria: 'Faire défiler les avis à droite',
+    recency: {
+      Reciente: 'Récent',
+      'Hace poco': 'Il y a peu',
+      'Cliente habitual': 'Client fidèle',
+      'Desde hace años': 'Client depuis des années',
+    },
+  },
+  contact: {
+    kicker: '05 · Contact',
+    titlePrefix: 'Parlez avec',
+    titleAccent: 'notre boucherie.',
+    subtitle: 'Accueil direct pour vos commandes, réservations et demandes à Palma.',
+    directAttention: 'Service direct',
+    phone: 'Téléphone',
+    email: 'E-mail',
+  },
+  location: {
+    title: 'Où nous trouver ?',
+    openMaps: 'Ouvrir dans Google Maps',
+  },
+  faq: {
+    kicker: 'Questions fréquentes',
+    title: 'Une question ?',
+    subtitle:
+      'Nos réponses sur la viande halal, les commandes au comptoir et le service aux restaurants.',
+    items: [
+      {
+        question: 'Toute la viande est-elle certifiée 100 % halal ?',
+        answer:
+          'Oui. Nous travaillons exclusivement avec des fournisseurs certifiés halal et une traçabilité complète sur le bœuf, l’agneau, la volaille et nos préparations maison.',
+      },
+      {
+        question: 'Préparez-vous les coupes à la demande ou sur commande ?',
+        answer:
+          'Nous découpons chaque pièce à l’épaisseur et selon la préparation souhaitées au comptoir. Vous pouvez aussi réserver à l’avance par WhatsApp ou téléphone.',
+      },
+      {
+        question: 'Fournissez-vous les restaurants et l’hôtellerie à Majorque ?',
+        answer:
+          'Oui, nous approvisionnons restaurants, hôtels et cuisines professionnelles à Palma et sur toute l’île avec des découpes sur mesure et un suivi régulier.',
+      },
+      {
+        question: 'Comment vérifier la disponibilité ou passer commande ?',
+        answer:
+          'Appelez-nous directement, écrivez-nous sur WhatsApp ou envoyez un e-mail. Nous confirmons la disponibilité aussitôt et préparons votre commande.',
+      },
+    ],
+  },
+  catalog: {
+    titlePrefix: 'Nos coupes et',
+    titleAccent: 'sélection halal',
+    subtitle: 'Morceaux frais préparés chaque jour à notre comptoir de Palma de Majorque.',
+    categoriesHeading: 'Catégories',
+    allShort: 'Toutes',
+    allLong: 'Toutes les catégories',
+    filterAria: 'Filtrer par catégorie',
+    closeDetail: 'Fermer',
+    consultWhatsapp: 'Demander sur WhatsApp',
+    whatsappGreeting: 'Bonjour Asalam Halal, je souhaite vérifier la disponibilité au comptoir de',
+    ctaTitle: 'Envie de commander ou une question ?',
+    ctaSubtitle: 'Écrivez-nous directement sur WhatsApp ou envoyez-nous un e-mail.',
+    ctaWhatsapp: 'Écrire sur WhatsApp',
+    ctaEmail: 'Envoyer un e-mail',
+    ctaWhatsappMsg:
+      'Bonjour Asalam Halal, je souhaite passer commande ou poser une question sur le catalogue.',
+    ctaEmailSubject: 'Demande catalogue — Boucherie Asalam Halal',
+    categoryLabels: {
+      ternera: 'Coupes de Bœuf',
+      adobados: 'Marinades & Brochettes',
+      elaborados: 'Préparations & Hachée',
+      cordero: 'Agneau & Abats',
+    },
+    items: {
+      'ah17-chuleton': {
+        title: 'Bœuf Halal',
+        subtitle: 'Côte de bœuf',
+        categoryLabel: 'Coupes de Bœuf',
+        description:
+          'Côte de bœuf et entrecôte halal tranchées à l’épaisseur de votre choix. Persillée et juteuse, idéale à la braise ou saisie à la plancha.',
+      },
+      'ah18-cordero': {
+        title: 'Agneau Frais',
+        subtitle: 'Épaule et Gigot',
+        categoryLabel: 'Agneau & Abats',
+        description:
+          'Épaule et gigot d’agneau halal frais, parés et découpés sur mesure pour vos rôtis au four, tajines ou repas de fête.',
+      },
+      'ah01-pinchos-rojos': {
+        title: 'Marinades',
+        subtitle: 'Brochettes marinées',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Brochettes de viande rouge halal marinées chaque matin dans notre mélange traditionnel d’épices aromatiques.',
+      },
+      'ah04-pinchos-pollo': {
+        title: 'Style Marocain',
+        subtitle: 'Brochettes de Poulet',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Brochettes de poulet halal marinées à la marocaine avec épices douces et herbes fraîches, prêtes à griller.',
+      },
+      'ah12-merguez': {
+        title: 'Artisanales',
+        subtitle: 'Merguez artisanales',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Merguez fraîches 100 % halal à l’assaisonnement équilibré, juteuses à la plancha, au barbecue ou avec un couscous.',
+      },
+      'ah15-osobuco': {
+        title: 'Bœuf avec Os',
+        subtitle: 'Jarret / Osso buco',
+        categoryLabel: 'Coupes de Bœuf',
+        description:
+          'Jarret de bœuf halal avec os (osso buco). Une coupe fondante et savoureuse, parfaite pour les mijotés lents et les tajines.',
+      },
+      'ah02-hamburguesas-kefta': {
+        title: 'Préparations',
+        subtitle: 'Kefta maison',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Steaks façon kefta halal préparés maison avec notre viande hachée fraîche, persil et épices traditionnelles.',
+      },
+      'ah03-costillar-falda': {
+        title: 'Bœuf avec Os',
+        subtitle: 'Plat de Côtes & Flanchet',
+        categoryLabel: 'Coupes de Bœuf',
+        description:
+          'Plat de côtes et flanchet de bœuf halal avec os, idéal pour les cuissons lentes au four, au barbecue ou en ragoût.',
+      },
+      'ah05-cuartos-dorado': {
+        title: 'Poulet Mariné',
+        subtitle: 'Cuisses Marinade Dorée',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Cuisses de poulet halal marinées au curcuma et aux épices douces, prêtes à rôtir au four.',
+      },
+      'ah06-muslos-rojo': {
+        title: 'Poulet Mariné',
+        subtitle: 'Cuisses Marinade Rouge',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Cuisses et hauts de cuisse de poulet halal en marinade rouge au paprika et aux épices maison, tendres et parfumés.',
+      },
+      'ah07-contramuslos-hierbas': {
+        title: 'Poulet Désossé',
+        subtitle: 'Hauts de Cuisse aux Herbes',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Hauts de cuisse de poulet halal désossés et assaisonnés aux herbes aromatiques, pratiques et juteux à la poêle ou plancha.',
+      },
+      'ah08-alitas-adobadas': {
+        title: 'Poulet Mariné',
+        subtitle: 'Ailes Marinées',
+        categoryLabel: 'Marinades & Brochettes',
+        description:
+          'Ailes de poulet halal marinées chaque jour, croustillantes dehors et moelleuses dedans au four, au grill ou à l’airfryer.',
+      },
+      'ah09-pechuga-empanada': {
+        title: 'Préparations',
+        subtitle: 'Escalope Panée',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Fines escalopes de filet de poulet halal panées artisanalement en boucherie, dorées et fondantes.',
+      },
+      'ah10-salteado-pollo': {
+        title: 'Préparations',
+        subtitle: 'Émincé aux Poivrons',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Émincé de poulet halal frais préparé avec poivrons frais et assaisonnement doux, prêt à sauter en quelques minutes.',
+      },
+      'ah11-nuggets': {
+        title: 'Préparations',
+        subtitle: 'Nuggets Croustillants',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Bouchées croustillantes de vrai filet de poulet halal, idéales à la friteuse sans huile ou au four.',
+      },
+      'ah13-picada-ternera': {
+        title: 'Bœuf Halal',
+        subtitle: 'Viande Hachée Fraîche',
+        categoryLabel: 'Préparations & Hachée',
+        description:
+          'Viande hachée fraîche de bœuf halal maigre préparée à la minute au comptoir pour toutes vos recettes maison.',
+      },
+      'ah14-aguja-llana': {
+        title: 'Bœuf avec Os',
+        subtitle: 'Basse-Côte et Macreuse',
+        categoryLabel: 'Coupes de Bœuf',
+        description:
+          'Basse-côte et macreuse de bœuf halal avec os, morceaux tendres et juteux parfaits pour daubes, tajines et plats mijotés.',
+      },
+      'ah16-piezas-nobles': {
+        title: 'Bœuf Paré',
+        subtitle: 'Tende et Tranche',
+        categoryLabel: 'Coupes de Bœuf',
+        description:
+          'Pièces nobles parées de bœuf halal (tende de tranche et tranche grasse), tendres et sans déchet pour escalopes fines ou rôtis.',
+      },
+      'ah19-casqueria': {
+        title: 'Tradition',
+        subtitle: 'Abats frais',
+        categoryLabel: 'Agneau & Abats',
+        description:
+          'Abats frais halal sélectionnés et nettoyés chaque jour : langue, foie et tripes pour vos recettes traditionnelles.',
+      },
+    },
+  },
+  footer: {
+    slogan: 'Depuis 2018, viande halal de confiance et accueil chaleureux à Palma de Majorque.',
+    navHeading: 'Navigation',
+    legalHeading: 'Mentions légales',
+    navCatalog: 'Catalogue',
+    navRestaurants: 'Restaurants',
+    legalNotice: 'Mentions légales',
+    privacy: 'Confidentialité',
+    cookies: 'Cookies',
+    backToTop: 'Haut de page',
+  },
+};

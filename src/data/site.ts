@@ -9,8 +9,12 @@ export const SITE = {
 
   // Datos públicos reales del cliente
   contact: {
+    ownerName: 'Mohammed',
     phoneDisplay: '602 854 815',
     phoneHref: 'tel:+34602854815',
+    // TODO PRE-ENTREGA: Sustituir por phoneDisplay/phoneHref del dueño antes de entrega final.
+    provisionalPhoneDisplay: '673 109 486',
+    provisionalPhoneHref: 'tel:+34673109486',
     email: 'carniceriasaalam@gmail.com',
     mapsUrl: 'https://maps.app.goo.gl/awvGvWktGDkGMd5h9?g_st=ic',
     cityLabel: 'Palma de Mallorca, Illes Balears',

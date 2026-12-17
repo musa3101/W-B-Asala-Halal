@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type PointerEvent } from 'react';
 import { SITE } from '../../data/site';
+import { useI18n } from '../../i18n';
 
 const DITHER =
   "url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27360%27%20height%3D%27240%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270.04%27%20stop-color%3D%27%23000%27%2F%3E%3Cstop%20offset%3D%270.96%27%20stop-color%3D%27%23fff%27%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%20color-interpolation-filters%3D%27sRGB%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.45%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%20result%3D%27n%27%2F%3E%3CfeColorMatrix%20in%3D%27n%27%20type%3D%27matrix%27%20values%3D%271%200%200%200%200%201%200%200%200%200%201%200%200%200%200%200%200%200%200%201%27%20result%3D%27ng%27%2F%3E%3CfeComposite%20in%3D%27SourceGraphic%27%20in2%3D%27ng%27%20operator%3D%27arithmetic%27%20k2%3D%270.5%27%20k3%3D%270.5%27%20result%3D%27s%27%2F%3E%3CfeComponentTransfer%20in%3D%27s%27%20result%3D%27t%27%3E%3CfeFuncR%20type%3D%27discrete%27%20tableValues%3D%270%201%27%2F%3E%3C%2FfeComponentTransfer%3E%3CfeColorMatrix%20in%3D%27t%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%201%200%200%200%200%200.5%200%200%200%200%200%201%200%200%200%200%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20fill%3D%27url%28%23g%29%27%20filter%3D%27url%28%23f%29%27%2F%3E%3C%2Fsvg%3E')";
@@ -55,8 +56,24 @@ const LEGAL_ITEMS = [
 ];
 
 export default function DitheredFooter() {
+  const { t } = useI18n();
   const field = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
+
+  const navItems = [
+    { label: t.nav.home, href: '/#inicio' },
+    { label: t.nav.about, href: '/#nosotros' },
+    { label: t.nav.products, href: '/#productos' },
+    { label: t.footer.navCatalog, href: '/catalogo' },
+    { label: t.footer.navRestaurants, href: '/mayoristas' },
+    { label: t.nav.contact, href: '/#contacto' },
+  ];
+
+  const legalItems = [
+    { label: t.footer.legalNotice, href: '/aviso-legal' },
+    { label: t.footer.privacy, href: '/privacidad' },
+    { label: t.footer.cookies, href: '/cookies' },
+  ];
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse' || !field.current) return;
@@ -91,7 +108,7 @@ export default function DitheredFooter() {
       <style>{STYLES}</style>
 
       {/* Bloque superior con aire generoso */}
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-20 pb-8 sm:pt-24 sm:pb-10 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-14 items-start">
+      <div className="site-rail pt-16 pb-8 sm:pt-20 sm:pb-10 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-12 items-start">
         {/* Centro en desktop / Arriba en móvil: Logo con aire + mini eslogan */}
         <div className="col-span-2 md:col-span-1 md:order-2 flex flex-col items-center text-center gap-5 pb-2 md:pb-0">
           <a href="/" aria-label={SITE.brandFullName} className="inline-block">
@@ -105,22 +122,22 @@ export default function DitheredFooter() {
               decoding="async"
             />
           </a>
-          <p className="max-w-[28ch] text-xs sm:text-sm leading-relaxed text-paper/65">
-            Desde 2018 acercando carne halal de confianza y trato cercano en Palma de Mallorca.
+          <p className="max-w-[28ch] text-xs sm:text-sm leading-relaxed text-paper/75">
+            {t.footer.slogan}
           </p>
         </div>
 
         {/* Izquierda: Navegación */}
-        <nav aria-label="Navegación" className="md:order-1 flex flex-col gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light">
-            Navegación
+        <nav aria-label={t.footer.navHeading} className="md:order-1 flex flex-col gap-3">
+          <p className="t-eyebrow text-gold-light">
+            {t.footer.navHeading}
           </p>
-          <ul className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.label}>
+          <ul className="flex flex-col gap-0.5">
+            {navItems.map((item) => (
+              <li key={item.href}>
                 <a
                   href={item.href}
-                  className="text-sm text-paper/75 hover:text-white transition-colors inline-flex min-h-[36px] items-center"
+                  className="text-sm text-paper/80 hover:text-white transition-colors inline-flex min-h-[44px] items-center"
                 >
                   {item.label}
                 </a>
@@ -130,16 +147,16 @@ export default function DitheredFooter() {
         </nav>
 
         {/* Derecha (móvil y desktop): Avisos legales + copyright integrado */}
-        <nav aria-label="Avisos legales" className="md:order-3 flex flex-col items-end text-right gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light">
-            Avisos legales
+        <nav aria-label={t.footer.legalHeading} className="md:order-3 flex flex-col items-end text-end gap-3">
+          <p className="t-eyebrow text-gold-light">
+            {t.footer.legalHeading}
           </p>
-          <ul className="flex flex-col items-end gap-1.5">
-            {LEGAL_ITEMS.map((item) => (
-              <li key={item.label}>
+          <ul className="flex flex-col items-end gap-0.5">
+            {legalItems.map((item) => (
+              <li key={item.href}>
                 <a
                   href={item.href}
-                  className="text-sm text-paper/75 hover:text-white transition-colors inline-flex min-h-[36px] items-center"
+                  className="text-sm text-paper/80 hover:text-white transition-colors inline-flex min-h-[44px] items-center"
                 >
                   {item.label}
                 </a>
@@ -148,24 +165,25 @@ export default function DitheredFooter() {
           </ul>
           <a
             href={SITE.contact.phoneHref}
-            className="mt-2 text-xs uppercase tracking-[0.12em] text-paper/80 hover:text-gold-light transition-colors"
+            dir="ltr"
+            className="mt-1 inline-flex items-center min-h-[44px] text-xs uppercase tracking-[0.12em] text-paper/85 hover:text-gold-light transition-colors"
           >
             Tel. {SITE.contact.phoneDisplay}
           </a>
-          <p className="text-[11px] text-paper/40 pt-1">
+          <p className="text-xs text-paper/65 pt-1" dir="ltr">
             © {new Date().getFullYear()} {SITE.brandFullName}
           </p>
         </nav>
       </div>
 
       {/* Botón Volver arriba discreto encima de la animación, a la derecha */}
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-6 pb-3 flex justify-end">
+      <div className="site-rail pt-4 pb-3 flex justify-end">
         <button
           type="button"
           onClick={toTop}
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-paper/65 hover:text-white transition-colors cursor-pointer min-h-[36px]"
+          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-paper/75 hover:text-white transition-colors cursor-pointer min-h-[44px]"
         >
-          <span>Volver arriba</span>
+          <span>{t.footer.backToTop}</span>
           <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 19V5m-6 6 6-6 6 6" />
           </svg>
@@ -175,6 +193,7 @@ export default function DitheredFooter() {
       {/* Banda animada sola hasta el borde inferior con "Asalam Halal" grande y grueso en burdeos */}
       <div
         aria-hidden="true"
+        dir="ltr"
         className="df-band relative h-48 sm:h-64 md:h-76 overflow-hidden safe-bottom"
         onPointerMove={onMove}
         onPointerLeave={onLeave}

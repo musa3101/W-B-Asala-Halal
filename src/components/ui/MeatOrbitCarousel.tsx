@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MeatItem } from '../../data/catalog';
 import { cn } from '../../lib/utils';
+import { useI18n } from '../../i18n';
 
 interface Props {
   items: MeatItem[];
@@ -22,6 +23,7 @@ function stepDirection(from: number, to: number, n: number): 1 | -1 {
 const SWING = 42;
 
 export default function MeatOrbitCarousel({ items }: Props) {
+  const { t } = useI18n();
   const n = items.length;
   const [index, setIndex] = useState(0);
 
@@ -31,7 +33,10 @@ export default function MeatOrbitCarousel({ items }: Props) {
   const dirRef = useRef<1 | -1>(1);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const reducedRef = useRef(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const wheelLockRef = useRef(0);
+  const stepRef = useRef<(d: 1 | -1) => void>(() => {});
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -119,63 +124,126 @@ export default function MeatOrbitCarousel({ items }: Props) {
   };
 
   const step = (d: 1 | -1) => go(index + d, d);
+  stepRef.current = step;
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    swipeRef.current = { x: e.clientX, y: e.clientY };
-  };
+  // Gestos de deslizamiento reales (táctil en móvil + arrastre ratón + trackpad horizontal)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
 
-  const onPointerUp = (e: React.PointerEvent) => {
-    const start = swipeRef.current;
-    swipeRef.current = null;
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      step(dx < 0 ? 1 : -1);
-    }
-  };
+    const isButton = (target: EventTarget | null) =>
+      target instanceof Element && Boolean(target.closest('button, a'));
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (isButton(e.target)) return;
+      const t = e.touches[0];
+      // Dejar libres los bordes laterales (32px) para el gesto Atrás/Adelante de Safari iOS
+      if (!t || t.clientX < 32 || t.clientX > window.innerWidth - 32) return;
+      swipeRef.current = { x: t.clientX, y: t.clientY };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const start = swipeRef.current;
+      const t = e.touches[0];
+      if (!start || !t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 0.85) {
+        e.preventDefault();
+        swipeRef.current = null;
+        stepRef.current(dx < 0 ? 1 : -1);
+      }
+    };
+
+    const onTouchEnd = () => {
+      swipeRef.current = null;
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (isButton(e.target)) return;
+      swipeRef.current = { x: e.clientX, y: e.clientY };
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      const start = swipeRef.current;
+      swipeRef.current = null;
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy)) {
+        stepRef.current(dx < 0 ? 1 : -1);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > 20 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        const now = Date.now();
+        if (now - wheelLockRef.current < 500) return;
+        wheelLockRef.current = now;
+        stepRef.current(e.deltaX > 0 ? 1 : -1);
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    el.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    el.addEventListener('wheel', onWheel, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+      el.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, []);
 
   return (
     <section
       id="productos"
-      className="relative overflow-hidden bg-paper py-20 sm:py-28"
+      className="relative overflow-hidden bg-paper py-10 sm:py-14 lg:py-16"
       aria-label="Nuestros productos destacados"
     >
-      <div className="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col gap-10 sm:gap-12">
-        {/* Cabecera limpia sin manchas detrás */}
-        <div className="flex items-end justify-between gap-4">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-              02 · Nuestros productos
+      <div className="site-rail flex flex-col">
+        {/* Bloque 1: Cabecera + Carrusel equilibrado en móvil, tablet y ordenador */}
+        <div className="flex flex-col gap-8 md:gap-12">
+          {/* Cabecera: Título grande + Subtítulo más pequeño */}
+          <div className="flex items-end justify-between gap-4">
+            <div className="flex flex-col gap-1.5">
+              <h2 className="t-h2 text-ink">
+                {t.nav.products}
+              </h2>
+              <p className="t-lead font-medium text-burgundy">
+                {t.products.titlePrefix} {t.products.titleAccent}
+              </p>
+            </div>
+            <span className="text-xs font-medium tracking-[0.14em] text-ink-muted tabular-nums shrink-0" dir="ltr">
+              0{index + 1} / 0{n}
             </span>
-            <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-ink leading-[1.06] tracking-[-0.015em]">
-              El arte del <span className="text-burgundy">corte halal.</span>
-            </h2>
           </div>
-          <span className="text-xs font-medium tracking-[0.14em] text-ink-muted tabular-nums shrink-0">
-            0{index + 1} / 0{n}
-          </span>
-        </div>
 
-        {/* Escenario limpio: en móvil vertical centrado; en desktop foto izq + texto der */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-          {/* Foto circular en órbita con flechas limpias a los lados */}
-          <div className="md:col-span-6 flex items-center justify-center gap-4 sm:gap-6">
-            <button
-              type="button"
-              onClick={() => step(-1)}
-              aria-label="Corte anterior"
-              className="size-10 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer"
-            >
-              <ChevronLeft className="size-5" />
-            </button>
+          {/* Escenario limpio: sin desborde en tablet (md:col-span-6) ni desktop */}
+          <div
+            ref={stageRef}
+            className="flex flex-col md:grid md:grid-cols-12 gap-7 md:gap-10 lg:gap-12 items-center touch-pan-y select-none"
+          >
+            {/* Foto circular en órbita con flechas táctiles de 44px */}
+            <div className="w-full md:col-span-6 flex items-center justify-center gap-2 sm:gap-4" dir="ltr">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label={t.products.prevCut}
+                className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
 
-            <div
-              onPointerDown={onPointerDown}
-              onPointerUp={onPointerUp}
-              onPointerCancel={() => { swipeRef.current = null; }}
-              className="relative size-56 sm:size-64 lg:size-72 touch-pan-y select-none"
-            >
+              <div className="relative size-[min(62vw,244px)] sm:size-[276px] md:size-[232px] lg:size-[328px] shrink-0 cursor-grab active:cursor-grabbing">
               {items.map((item, i) => (
                 <div
                   key={item.id}
@@ -203,41 +271,44 @@ export default function MeatOrbitCarousel({ items }: Props) {
             <button
               type="button"
               onClick={() => step(1)}
-              aria-label="Siguiente corte"
-              className="size-10 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer"
+              aria-label={t.products.nextCut}
+              className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation"
             >
               <ChevronRight className="size-5" />
             </button>
           </div>
 
-          {/* Texto editorial limpio directamente sobre el papel cálido (cero caja negra, cero pills) */}
-          <div className="md:col-span-6 flex flex-col items-center md:items-start text-center md:text-left gap-6">
-            <div className="grid w-full min-h-[140px] sm:min-h-[160px]">
-              {items.map((item, i) => (
-                <div
-                  key={item.id}
-                  ref={(el) => { textsRef.current[i] = el; }}
-                  aria-hidden={i !== index}
-                  className="col-start-1 row-start-1 flex flex-col items-center md:items-start justify-center gap-2.5"
-                >
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
-                    {item.categoryLabel}
-                  </span>
-                  <h3 className="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.08]">
-                    {item.subtitle}
-                  </h3>
-                  <p className="text-sm sm:text-base text-ink-muted leading-relaxed max-w-[38ch]">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
+            {/* Texto editorial limpio directamente sobre el papel cálido */}
+            <div className="w-full md:col-span-6 flex flex-col items-center md:items-start text-center md:text-start gap-5 md:gap-6">
+              <div className="grid w-full min-h-[140px] sm:min-h-[160px] cursor-grab active:cursor-grabbing">
+              {items.map((item, i) => {
+                const tr = t.catalog.items[item.id];
+                return (
+                  <div
+                    key={item.id}
+                    ref={(el) => { textsRef.current[i] = el; }}
+                    aria-hidden={i !== index}
+                    className="col-start-1 row-start-1 flex flex-col items-center md:items-start justify-center gap-2"
+                  >
+                    <span className="t-eyebrow text-gold">
+                      {tr?.categoryLabel ?? item.categoryLabel}
+                    </span>
+                    <h3 className="t-h3 text-ink">
+                      {tr?.subtitle ?? item.subtitle}
+                    </h3>
+                    <p className="t-body text-ink-muted max-w-[38ch]">
+                      {tr?.description ?? item.description}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Indicador minimalista de puntos */}
             <div
               className="flex items-center gap-2"
               role="tablist"
-              aria-label="Elegir corte"
+              aria-label={t.products.chooseCut}
             >
               {items.map((item, i) => {
                 const active = i === index;
@@ -260,17 +331,56 @@ export default function MeatOrbitCarousel({ items }: Props) {
                   </button>
                 );
               })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bloque aparte: tarjeta oscura premium de acceso al catálogo completo */}
+        <div className="mt-10 sm:mt-14 rounded-2xl bg-[#141110] text-paper px-6 py-9 sm:px-10 sm:py-11 border border-white/10 shadow-[0_24px_60px_rgba(20,17,16,0.18)] flex flex-col lg:flex-row items-center justify-between gap-7 lg:gap-10 text-center lg:text-start">
+          <div className="flex flex-col items-center lg:items-start gap-2.5 max-w-lg">
+            <span className="t-eyebrow text-gold-light">
+              {t.products.catalogKicker}
+            </span>
+            <h3 className="t-h3 text-paper">
+              {t.products.catalogTitle}
+            </h3>
+            <p className="text-xs sm:text-sm text-paper/75 tracking-[0.06em]">
+              {t.products.catalogFamilies}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center md:items-end gap-5 shrink-0">
+            {/* Stack minimalista de 4 cortes reales + +15 */}
+            <div className="flex items-center -space-x-2.5" dir="ltr" aria-hidden="true">
+              {items.slice(0, 4).map((item) => (
+                <div
+                  key={item.id}
+                  className="size-11 sm:size-12 rounded-full overflow-hidden ring-2 ring-[#141110] bg-ink"
+                >
+                  <img
+                    src={item.image}
+                    alt=""
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+              <div className="size-11 sm:size-12 rounded-full ring-2 ring-[#141110] bg-burgundy text-paper text-xs font-semibold flex items-center justify-center tabular-nums">
+                +15
+              </div>
             </div>
 
-            {/* Botón Ver catálogo completo (abre /catalogo en nueva pestaña) */}
+            {/* Botón Ver catálogo completo (misma pestaña para conservar historial y memoria) */}
             <a
               href="/catalogo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-3 px-7 py-3.5 min-h-[48px] bg-ink text-paper text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy active:scale-[0.97] transition-[background-color,transform] duration-200"
+              className="inline-flex items-center justify-center gap-3 px-7 py-3.5 min-h-[48px] bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy hover:text-paper active:scale-[0.97] transition-[background-color,color,transform] duration-200"
             >
-              <span>Ver catálogo completo</span>
-              <ArrowRight className="size-4" />
+              <span>{t.products.catalogCta}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" />
             </a>
           </div>
         </div>
