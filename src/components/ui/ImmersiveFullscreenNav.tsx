@@ -1,6 +1,10 @@
 import gsap from 'gsap';
-import type { RefObject } from 'react';
+import { Check, ChevronLeft, ChevronRight, Globe } from 'lucide-react';
+import type { MouseEvent, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { LOCALES, useI18n } from '../../i18n';
+import { lockScroll, unlockScroll } from '../../lib/scrollLock';
+import { normalizePath } from '../../lib/navMemory';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -152,7 +156,7 @@ function NavLinkHover({
   charStagger: number;
   reduced: boolean;
   tabIndex: number;
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   if (reduced) {
     return (
@@ -198,8 +202,39 @@ export default function ImmersiveFullscreenNav({
   overlayBg = '#101014',
   clipOrigin = 'left',
 }: ImmersiveNavProps) {
+  const { locale, meta, t, setLocale } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileLangOpen, setMobileLangOpen] = useState(false);
+  const [desktopLangOpen, setDesktopLangOpen] = useState(false);
+  const desktopLangRef = useRef<HTMLDivElement | null>(null);
+
+  const translatedLinks = [
+    { label: t.nav.home, href: '/#inicio' },
+    { label: t.nav.about, href: '/#nosotros' },
+    { label: t.nav.products, href: '/#productos' },
+    { label: t.nav.contact, href: '/#contacto' },
+  ];
+
+  useEffect(() => {
+    if (!desktopLangOpen) return;
+    const onDown = (e: globalThis.MouseEvent | TouchEvent) => {
+      if (desktopLangRef.current && !desktopLangRef.current.contains(e.target as Node)) {
+        setDesktopLangOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDesktopLangOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [desktopLangOpen]);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const toggleButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -270,6 +305,7 @@ export default function ImmersiveFullscreenNav({
 
   const onCloseMenu = () => {
     setIsOpen(false);
+    setMobileLangOpen(false);
     timelineRef.current?.kill();
 
     if (reduceMotion()) {
@@ -362,11 +398,42 @@ export default function ImmersiveFullscreenNav({
   }, [isOpen]);
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (!isOpen) return;
+    lockScroll();
     return () => {
-      document.body.style.overflow = '';
+      unlockScroll();
     };
   }, [isOpen]);
+
+  const handleMenuLinkClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    try {
+      const url = new URL(href, window.location.href);
+      const samePage = normalizePath(url.pathname) === normalizePath(window.location.pathname);
+
+      if (samePage && url.hash) {
+        const targetEl = document.getElementById(url.hash.slice(1));
+        if (targetEl) {
+          event.preventDefault();
+          onCloseMenu();
+          // Esperar al desbloqueo de scroll del body antes de desplazar al destino
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              targetEl.scrollIntoView({
+                behavior: reduceMotion() ? 'auto' : 'smooth',
+                block: 'start',
+              });
+              window.history.replaceState(null, '', url.hash);
+            });
+          });
+          return;
+        }
+      }
+    } catch {
+      // Continuar con navegación estándar
+    }
+
+    onCloseMenu();
+  };
 
   useFocusTrap({
     active: isOpen,
@@ -382,13 +449,13 @@ export default function ImmersiveFullscreenNav({
     <div ref={rootRef}>
       <header
         id="site-header"
-        className={`fixed top-0 left-0 right-0 z-70 safe-top transition-[background-color,border-color,backdrop-filter] duration-300 ease-out ${
+        className={`fixed top-0 left-0 right-0 z-70 safe-top transition-[background-color,backdrop-filter] duration-300 ease-out ${
           showSolidBar
-            ? 'bg-paper/95 backdrop-blur-md hairline-b'
-            : 'bg-transparent border-b border-transparent'
+            ? 'bg-paper/95 backdrop-blur-md'
+            : 'bg-transparent'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
+        <div className="site-rail h-16 md:h-20 flex items-center justify-between gap-4">
           <a
             href="/"
             onClick={isOpen ? onCloseMenu : undefined}
@@ -396,53 +463,110 @@ export default function ImmersiveFullscreenNav({
             aria-label={brandFullName}
           >
             <img
-              src="/brand/asalam-isotipo-blanco-sin-fondo.webp"
+              src="/brand/asalam-isotipo-color-sin-fondo.webp"
               alt="Asalam Halal"
               width={64}
               height={44}
-              className={`h-9 sm:h-10 w-auto object-contain transition-opacity duration-300 ${
-                useLightHeader ? 'opacity-100' : 'opacity-0'
+              className={`h-9 sm:h-10 w-auto object-contain transition-[filter] duration-300 ${
+                useLightHeader ? 'brightness-[1.45] saturate-125' : ''
               }`}
               fetchPriority="high"
               decoding="async"
             />
-            <img
-              src="/brand/asalam-isotipo-color-sin-fondo.webp"
-              alt=""
-              aria-hidden="true"
-              width={64}
-              height={44}
-              className={`h-9 sm:h-10 w-auto object-contain absolute left-0 transition-opacity duration-300 ${
-                useLightHeader ? 'opacity-0' : 'opacity-100'
-              }`}
-              decoding="async"
-            />
           </a>
 
-          <button
-            ref={toggleButtonRef}
-            type="button"
-            onClick={onToggleMenu}
-            aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={isOpen}
-            className="flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 px-2 -mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
-          >
-            <span
-              className={`block h-[2px] w-full rounded-full transition-all duration-700 ease-in-out delay-150 motion-reduce:transition-none ${
-                useLightHeader ? 'bg-white' : 'bg-[#161211]'
-              } ${isOpen ? 'translate-y-[8px] rotate-45' : 'translate-y-0 rotate-0'}`}
-            />
-            <span
-              className={`block h-[2px] w-full rounded-full transition-all duration-500 delay-150 motion-reduce:transition-none ${
-                useLightHeader ? 'bg-white' : 'bg-[#161211]'
-              } ${isOpen ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'}`}
-            />
-            <span
-              className={`block h-[2px] w-full rounded-full transition-all duration-700 ease-in-out delay-150 motion-reduce:transition-none ${
-                useLightHeader ? 'bg-white' : 'bg-[#161211]'
-              } ${isOpen ? '-translate-y-[8px] -rotate-45' : 'translate-y-0 rotate-0'}`}
-            />
-          </button>
+          <div className="flex items-center gap-3">
+            {/* Selector compacto de idioma en tablet y ordenador (en móvil vive dentro del menú) */}
+            <div ref={desktopLangRef} className="relative hidden md:block">
+              <button
+                type="button"
+                onClick={() => setDesktopLangOpen((v) => !v)}
+                aria-label={t.nav.chooseLanguage}
+                aria-expanded={desktopLangOpen}
+                aria-haspopup="menu"
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-xs font-semibold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
+                  useLightHeader
+                    ? 'border-white/20 text-white/90 hover:border-white/45 hover:text-white bg-white/5'
+                    : 'border-ink/15 text-ink hover:border-burgundy hover:text-burgundy bg-white/70'
+                }`}
+              >
+                <Globe className="size-3.5" aria-hidden="true" />
+                <span>{meta.short}</span>
+              </button>
+
+              {desktopLangOpen && (
+                <div
+                  role="menu"
+                  aria-label={t.nav.chooseLanguage}
+                  className="absolute end-0 mt-2 w-44 rounded-2xl bg-[#141110] border border-white/15 shadow-[0_18px_45px_rgba(0,0,0,0.45)] p-1.5 z-80 flex flex-col gap-0.5"
+                >
+                  {LOCALES.map((item) => {
+                    const active = item.code === locale;
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setLocale(item.code);
+                          setDesktopLangOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#B91C2C] text-white font-medium'
+                            : 'text-white/80 hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
+                            {item.short}
+                          </span>
+                          <span>{item.nativeName}</span>
+                        </span>
+                        {active && <Check className="size-3.5 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <button
+              ref={toggleButtonRef}
+              type="button"
+              onClick={onToggleMenu}
+              aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
+              aria-expanded={isOpen}
+              className="flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 px-2 -me-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+            >
+              <span
+                className={`block h-[2px] w-full rounded-full transition-all duration-700 ease-in-out delay-150 motion-reduce:transition-none ${
+                  useLightHeader ? 'bg-[#B91C2C]' : 'bg-burgundy'
+                } ${isOpen ? 'translate-y-[8px] rotate-45' : 'translate-y-0 rotate-0'}`}
+              />
+              <span
+                className={`block h-[2px] w-full rounded-full transition-all duration-500 delay-150 motion-reduce:transition-none ${
+                  useLightHeader ? 'bg-[#B91C2C]' : 'bg-burgundy'
+                } ${isOpen ? 'scale-x-0 opacity-0' : 'scale-x-100 opacity-100'}`}
+              />
+              <span
+                className={`block h-[2px] w-full rounded-full transition-all duration-700 ease-in-out delay-150 motion-reduce:transition-none ${
+                  useLightHeader ? 'bg-[#B91C2C]' : 'bg-burgundy'
+                } ${isOpen ? '-translate-y-[8px] -rotate-45' : 'translate-y-0 rotate-0'}`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Línea continua estilo bandera de Marruecos (solo cuando la barra sólida del header está visible) */}
+        <div
+          aria-hidden="true"
+          className={`h-[2px] w-full bg-[#C1272D] transition-opacity duration-300 pointer-events-none ${
+            showSolidBar ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span className="block h-full w-14 sm:w-20 mx-auto bg-[#18A352]" />
         </div>
       </header>
 
@@ -461,9 +585,9 @@ export default function ImmersiveFullscreenNav({
           className="flex min-h-[100dvh] w-full flex-col justify-between gap-8 px-6 sm:px-12 lg:px-24 pt-[calc(5.5rem+env(safe-area-inset-top))] pb-[calc(1.75rem+env(safe-area-inset-bottom))] text-white motion-reduce:opacity-100"
         >
           <div className="my-auto flex flex-col gap-1.5 sm:gap-2">
-            {links.map((link, index) => (
+            {translatedLinks.map((link, index) => (
               <div
-                key={link.label}
+                key={link.href}
                 ref={(el) => {
                   linksRef.current[index] = el;
                 }}
@@ -474,9 +598,9 @@ export default function ImmersiveFullscreenNav({
                   label={link.label}
                   href={link.href}
                   charStagger={0.015}
-                  reduced={isReducedMotion}
+                  reduced={isReducedMotion || locale === 'ar'}
                   tabIndex={isOpen ? 0 : -1}
-                  onClick={onCloseMenu}
+                  onClick={(e) => handleMenuLinkClick(e, link.href)}
                 />
               </div>
             ))}
@@ -485,20 +609,89 @@ export default function ImmersiveFullscreenNav({
           <div
             ref={ctaRef}
             style={{ opacity: 0, transform: 'translateY(16px)' }}
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-5 border-t border-white/10"
+            className="flex flex-col items-center text-center gap-4 pt-2 pb-1"
           >
-            <p className="text-xs sm:text-sm text-white/50">
-              ¿Tienes un restaurante o negocio?
-            </p>
-            <a
-              href="/mayoristas"
+            {/* Selector discreto de idioma dentro del menú móvil (debajo de las secciones, antes del botón mayorista) */}
+            <button
+              type="button"
               tabIndex={isOpen ? 0 : -1}
-              onClick={onCloseMenu}
-              className="inline-flex items-center justify-center gap-2 w-fit min-h-[44px] px-5 py-2.5 rounded-full border border-white/20 text-xs font-medium uppercase tracking-[0.14em] text-white/90 hover:bg-white hover:text-[#101014] active:scale-[0.98] transition-[background-color,color,transform] duration-200"
+              onClick={() => setMobileLangOpen(true)}
+              className="md:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.04] text-xs font-medium text-white/80 hover:border-white/35 hover:text-white active:scale-[0.98] transition-[border-color,color,transform] cursor-pointer"
             >
-              <span>Acceso mayoristas</span>
-              <span aria-hidden="true">→</span>
-            </a>
+              <Globe className="size-3.5 text-[#B91C2C]" aria-hidden="true" />
+              <span>{t.nav.languageLabel}:</span>
+              <span className="font-semibold text-white">{meta.nativeName}</span>
+              <ChevronRight className="size-3.5 opacity-65 rtl:rotate-180" aria-hidden="true" />
+            </button>
+
+            <div className="flex flex-col items-center gap-3 w-full">
+              <p className="text-xs sm:text-sm text-white/60">
+                {t.nav.wholesaleQuestion}
+              </p>
+              <a
+                href="/mayoristas"
+                tabIndex={isOpen ? 0 : -1}
+                onClick={onCloseMenu}
+                className="inline-flex items-center justify-center gap-2.5 w-[min(100%,18.5rem)] min-h-[46px] px-7 py-2.5 rounded-full border-[1.5px] border-[#B91C2C] text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-[#B91C2C] active:scale-[0.98] transition-[background-color,color,transform] duration-200"
+              >
+                <span>{t.nav.wholesaleCta}</span>
+                <span aria-hidden="true" className="text-white rtl:rotate-180">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Panel lateral deslizante de idiomas en móvil (se abre al tocar y se cierra al elegir) */}
+        <div
+          aria-hidden={!mobileLangOpen}
+          className={`md:hidden fixed inset-0 z-10 bg-[#101014] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col justify-center px-6 pt-[calc(5.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] ${
+            mobileLangOpen ? 'translate-x-0 pointer-events-auto' : 'translate-x-full rtl:-translate-x-full pointer-events-none'
+          }`}
+        >
+          <div className="w-full max-w-xs mx-auto flex flex-col gap-5">
+            <button
+              type="button"
+              tabIndex={mobileLangOpen ? 0 : -1}
+              onClick={() => setMobileLangOpen(false)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-white/60 hover:text-white w-fit cursor-pointer"
+            >
+              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+              <span>{t.nav.back}</span>
+            </button>
+
+            <p className="font-serif text-2xl font-semibold text-white">
+              {t.nav.chooseLanguage}
+            </p>
+
+            <div className="flex flex-col gap-2">
+              {LOCALES.map((item) => {
+                const active = item.code === locale;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    tabIndex={mobileLangOpen ? 0 : -1}
+                    onClick={() => {
+                      setLocale(item.code);
+                      setMobileLangOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl border text-base transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#B91C2C] bg-[#B91C2C]/15 text-white font-semibold'
+                        : 'border-white/12 bg-white/[0.03] text-white/80 hover:border-white/30 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-white/55">
+                        {item.short}
+                      </span>
+                      <span>{item.nativeName}</span>
+                    </span>
+                    {active && <Check className="size-4 text-[#B91C2C] shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </nav>

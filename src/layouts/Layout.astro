@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import ImmersiveFullscreenNav from '../components/ui/ImmersiveFullscreenNav';
 import DitheredFooter from '../components/ui/DitheredFooter';
-import { SITE, NAV_LINKS } from '../data/site';
+import { SITE } from '../data/site';
 
 interface Props {
   title?: string;
@@ -18,9 +18,9 @@ const {
 
 const MENU_LINKS = [
   { label: 'Inicio', href: '/#inicio' },
-  ...NAV_LINKS.slice(0, 2),
-  { label: 'Catálogo', href: '/catalogo' },
-  ...NAV_LINKS.slice(2),
+  { label: 'Sobre nosotros', href: '/#nosotros' },
+  { label: 'Nuestro producto', href: '/#productos' },
+  { label: 'Contacto', href: '/#contacto' },
 ];
 ---
 
@@ -32,6 +32,17 @@ const MENU_LINKS = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={transparentHeader ? '#0d0b0a' : '#F6F2EC'} />
+    <script is:inline>
+      (function () {
+        try {
+          var l = localStorage.getItem('asalam-lang');
+          if (l === 'es' || l === 'fr' || l === 'ar' || l === 'en') {
+            document.documentElement.lang = l;
+            document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch {}
+      })();
+    </script>
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -42,6 +53,229 @@ const MENU_LINKS = [
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/brand/asalam-logo-color-600w.webp" />
+
+    <link rel="dns-prefetch" href="https://maps.google.com" />
+
+    <script is:inline>
+      (() => {
+        const KEY = 'asalam:scroll-memory:v1';
+        const RETURN_FLAG_KEY = 'asalam:expect-restore:v1';
+        const norm = (p) => (!p || p === '/' ? '/' : p.endsWith('/') ? p.slice(0, -1) : p);
+        const read = () => {
+          try {
+            const raw = sessionStorage.getItem(KEY);
+            return raw ? JSON.parse(raw) : {};
+          } catch {
+            return {};
+          }
+        };
+        const write = (m) => {
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify(m));
+          } catch {}
+        };
+        const currentY = () => {
+          const top = document.body && document.body.style.position === 'fixed'
+            ? Math.abs(parseInt(document.body.style.top || '0', 10)) || 0
+            : window.scrollY || window.pageYOffset || 0;
+          return Math.max(0, Math.round(top));
+        };
+        const save = (force) => {
+          const y = currentY();
+          // En pagehide nunca machacar un scroll previo con 0 si Safari ya descargó la vista
+          if (!force && y === 0) return;
+          const m = read();
+          m[norm(location.pathname)] = y;
+          write(m);
+        };
+
+        // Mantener scrollRestoration en 'auto' para no romper el gesto Swipe-Back ni bfcache en Safari iOS
+        const pathKey = norm(location.pathname);
+        const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        const isBackForward = navEntry && navEntry.type === 'back_forward';
+
+        let expectedReturn = false;
+        try {
+          if (sessionStorage.getItem(RETURN_FLAG_KEY) === pathKey) {
+            expectedReturn = true;
+            sessionStorage.removeItem(RETURN_FLAG_KEY);
+          }
+        } catch {}
+
+        const savedY = read()[pathKey];
+        const shouldRestore =
+          (isBackForward || expectedReturn) &&
+          !location.hash &&
+          typeof savedY === 'number' &&
+          savedY > 0;
+
+        let restoring = false;
+        const reveal = () => {
+          document.documentElement.style.visibility = '';
+        };
+
+        if (shouldRestore) {
+          restoring = true;
+          // Ocultar el primer frame mientras carga el CSS para no mostrar flash en y=0
+          document.documentElement.style.visibility = 'hidden';
+
+          let revealed = false;
+          let userInteracted = false;
+          const finish = () => {
+            if (revealed) return;
+            revealed = true;
+            restoring = false;
+            reveal();
+          };
+          const stop = () => {
+            userInteracted = true;
+            finish();
+          };
+
+          window.addEventListener('touchstart', stop, { once: true, passive: true });
+          window.addEventListener('wheel', stop, { once: true, passive: true });
+          window.addEventListener('keydown', stop, { once: true });
+
+          const scrollInstant = (y) => {
+            try {
+              window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+            } catch {
+              window.scrollTo(0, y);
+            }
+          };
+
+          const failsafe = setTimeout(() => {
+            if (!userInteracted) {
+              const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+              scrollInstant(Math.min(savedY, maxY));
+            }
+            finish();
+          }, 450);
+
+          let stableFrames = 0;
+          const restoreWhenSized = () => {
+            const step = () => {
+              if (revealed || userInteracted) return;
+              const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+              // Esperar a que el CSS y las secciones tengan altura real para alojar savedY
+              if (maxY >= savedY - 16) {
+                scrollInstant(savedY);
+                if (Math.abs((window.scrollY || 0) - savedY) <= 12) {
+                  stableFrames += 1;
+                  if (stableFrames >= 2) {
+                    clearTimeout(failsafe);
+                    finish();
+                    return;
+                  }
+                }
+              }
+              requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          };
+
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', restoreWhenSized, { once: true });
+          } else {
+            restoreWhenSized();
+          }
+
+          window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+              clearTimeout(failsafe);
+              if (savedY > 40 && (window.scrollY || 0) < 10) {
+                scrollInstant(savedY);
+              }
+              finish();
+            }
+          });
+        } else {
+          window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+              restoring = false;
+              reveal();
+              // Si Safari volvió del bfcache pero cayó arriba en y=0, recuperar última posición guardada
+              const fallbackY = read()[norm(location.pathname)];
+              if (!location.hash && typeof fallbackY === 'number' && fallbackY > 40 && (window.scrollY || 0) < 10) {
+                try {
+                  window.scrollTo({ top: fallbackY, left: 0, behavior: 'instant' });
+                } catch {
+                  window.scrollTo(0, fallbackY);
+                }
+              }
+            }
+          });
+        }
+
+        // Guardar posición en vivo durante el scroll (throttle 120ms) para no depender de pagehide en iOS
+        let scrollTimer = null;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (restoring) return;
+            if (scrollTimer !== null) return;
+            scrollTimer = setTimeout(() => {
+              scrollTimer = null;
+              if (!restoring) save(true);
+            }, 120);
+          },
+          { passive: true }
+        );
+
+        window.addEventListener('pagehide', () => {
+          if (!restoring) save(false);
+        });
+
+        document.addEventListener('click', (e) => {
+          const target = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!target) return;
+
+          // Botones «Volver atrás» inteligentes en todas las subpáginas
+          if (target.hasAttribute('data-smart-back')) {
+            try {
+              const ref = document.referrer ? new URL(document.referrer) : null;
+              if (
+                ref &&
+                ref.origin === location.origin &&
+                norm(ref.pathname) !== norm(location.pathname) &&
+                history.length > 1
+              ) {
+                e.preventDefault();
+                try {
+                  sessionStorage.setItem(RETURN_FLAG_KEY, norm(ref.pathname));
+                } catch {}
+                history.back();
+                return;
+              }
+            } catch {}
+            return;
+          }
+
+          if (target.target === '_blank') return;
+
+          try {
+            const url = new URL(target.href, location.href);
+            if (url.origin !== location.origin) return;
+
+            const samePage = norm(url.pathname) === norm(location.pathname);
+            if (samePage && url.hash) {
+              const el = document.getElementById(url.hash.slice(1));
+              if (el) {
+                e.preventDefault();
+                const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+                history.replaceState(null, '', url.hash);
+              }
+              return;
+            }
+
+            if (!samePage) {
+              save(true);
+            }
+          } catch {}
+        });
+      })();
+    </script>
   </head>
   <body class={`min-h-dvh flex flex-col text-ink selection:bg-burgundy selection:text-white ${transparentHeader ? 'bg-[#0d0b0a]' : 'bg-paper'}`}>
     <!-- Menú inmersivo fullscreen 21st.dev (móvil, iPad y ordenador) -->
@@ -54,11 +288,25 @@ const MENU_LINKS = [
       clipOrigin="left"
     />
 
-    <main class={`flex-1 ${transparentHeader ? '' : 'pt-16 md:pt-20'}`}>
+    <main class={`flex-1 overflow-x-clip ${transparentHeader ? '' : 'pt-16 md:pt-20'}`}>
       <slot />
     </main>
 
     <!-- Footer con trama animada 21st.dev -->
     <DitheredFooter client:visible />
+
+    <!-- Bloqueo global de menú contextual y arrastre en fotos e iconos -->
+    <script is:inline>
+      (function () {
+        const isMedia = (target) =>
+          target instanceof Element && Boolean(target.closest('img, picture, svg'));
+        document.addEventListener('contextmenu', (e) => {
+          if (isMedia(e.target)) e.preventDefault();
+        });
+        document.addEventListener('dragstart', (e) => {
+          if (isMedia(e.target)) e.preventDefault();
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CatalogEcommerce from '../components/ui/CatalogEcommerce';
+import DotCount from '../components/ui/DotCount';
 import { MEAT_CATALOG } from '../data/catalog';
 import { SITE } from '../data/site';
 ---
@@ -9,12 +10,16 @@ import { SITE } from '../data/site';
   title={`Catálogo de productos — ${SITE.brandFullName}`}
   description="Catálogo informativo de carnes halal frescas y elaborados artesanales de Carnicería Asalam Halal en Palma de Mallorca."
 >
+  <!-- Intro ágil (~1.5s) solo al entrar por primera vez a /catalogo -->
+  <DotCount client:only="react" variant="subpage" sessionKey="asalam:intro-catalogo" />
+
   <CatalogEcommerce
     client:load
     items={MEAT_CATALOG}
     city={SITE.city}
     phoneDisplay={SITE.contact.phoneDisplay}
     phoneHref={SITE.contact.phoneHref}
+    email={SITE.contact.email}
     whatsappIntl={SITE.testingWhatsApp.numberIntl}
   />
 </Layout>

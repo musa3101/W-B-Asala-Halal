@@ -3,19 +3,64 @@ import Layout from '../layouts/Layout.astro';
 import { SITE } from '../data/site';
 ---
 
-<Layout title={`Política de Cookies — ${SITE.brandFullName}`}>
-  <section class="max-w-3xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex flex-col gap-6">
-    <a href="/" class="inline-flex items-center text-xs font-semibold uppercase tracking-[0.14em] text-burgundy hover:underline min-h-[44px] w-fit">
-      ← Volver al inicio
-    </a>
-    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-ink">Política de Cookies</h1>
-    <div class="flex flex-col gap-4 text-sm sm:text-base text-ink/85 leading-relaxed">
-      <p>
-        Actualmente este sitio web de <strong>{SITE.brandFullName}</strong> no utiliza cookies publicitarias ni de seguimiento analítico.
-      </p>
-      <p>
-        Al pulsar enlaces externos (como Google Maps o WhatsApp), dichos servicios de terceros aplicarán sus propias políticas de cookies y privacidad.
-      </p>
+<Layout
+  title={`Política de Cookies — ${SITE.brandFullName}`}
+  description={`Información sobre el uso de cookies y almacenamiento técnico en la web de ${SITE.brandFullName}.`}
+>
+  <article class="bg-paper py-12 sm:py-20">
+    <div class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
+      <header class="flex flex-col gap-2.5 pb-6 border-b border-hairline">
+        <span class="t-eyebrow text-gold">
+          Información legal
+        </span>
+        <h1 class="t-h1 text-ink">
+          Política de Cookies
+        </h1>
+      </header>
+
+      <div class="divide-y divide-hairline t-legal text-ink/82 max-w-[65ch]">
+        <section class="pb-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            1. Uso de cookies propias
+          </h2>
+          <p>
+            En cumplimiento del artículo 22.2 de la Ley 34/2002 (LSSI-CE) y las directrices de la AEPD, informamos de que la web de <strong>{SITE.brandFullName}</strong> <strong>no utiliza cookies publicitarias, de analítica ni de seguimiento</strong>.
+          </p>
+          <p>
+            Únicamente empleamos almacenamiento técnico local del navegador (<code>sessionStorage</code>) para recordar tu posición al volver atrás entre secciones, exento de consentimiento al ser estrictamente necesario para la navegación.
+          </p>
+        </section>
+
+        <section class="py-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            2. Servicios de terceros
+          </h2>
+          <p>
+            Esta página incluye un mapa integrado de Google Maps y enlaces externos a Google Maps, WhatsApp y Gmail. Al interactuar con el mapa o abrir esos enlaces, dichos proveedores pueden aplicar sus propias cookies y políticas de privacidad.
+          </p>
+        </section>
+
+        <section class="py-7 flex flex-col gap-2.5">
+          <h2 class="t-h3 text-ink">
+            3. Cómo gestionar las cookies
+          </h2>
+          <p>
+            Puedes bloquear o eliminar las cookies en cualquier momento desde los ajustes de privacidad de tu navegador (Safari, Chrome, Firefox o Edge).
+          </p>
+        </section>
+      </div>
+
+      <!-- Minibotón centrado al final (44px táctil): vuelve al footer conservando la memoria -->
+      <div class="pt-4 flex justify-center">
+        <a
+          href="/"
+          data-smart-back
+          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Volver atrás</span>
+        </a>
+      </div>
     </div>
-  </section>
+  </article>
 </Layout>

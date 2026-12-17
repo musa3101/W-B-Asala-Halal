@@ -3,96 +3,185 @@ import Layout from '../layouts/Layout.astro';
 import AboutStory from '../components/AboutStory';
 import MeatOrbitCarousel from '../components/ui/MeatOrbitCarousel';
 import SectionDivider from '../components/SectionDivider.astro';
+import HospitalityShowcase from '../components/HospitalityShowcase';
+import ReviewsSection from '../components/ui/ReviewsSection';
+import LocationMiniSection from '../components/LocationMiniSection.astro';
+import FaqSection from '../components/ui/FaqSection';
+import DotCount from '../components/ui/DotCount';
 import { SITE } from '../data/site';
 import { FEATURED_MEATS } from '../data/catalog';
 
-const HERO_SLIDES = [
+interface HeroSlide {
+  kind: 'photo' | 'chart';
+  desktopIncluded: boolean;
+  mobileSrc: string;
+  wideSrc?: string;
+  alt: string;
+  position: string;
+}
+
+const HERO_SLIDES: HeroSlide[] = [
   {
-    src: '/hero/hero-01.webp',
-    alt: 'Carnicero preparando corte de carne halal seleccionada',
+    kind: 'photo',
+    desktopIncluded: false,
+    mobileSrc: '/hero/slide-01-carnicero.webp',
+    alt: 'Carnicero preparando chuletón halal sobre fondo oscuro',
     position: 'object-center',
   },
   {
-    src: '/hero/hero-02.webp',
-    alt: 'Mostrador fresco de Carnicería Asalam Halal en Palma de Mallorca',
+    kind: 'chart',
+    desktopIncluded: true,
+    mobileSrc: '/hero/slide-02-ternera-mob.webp',
+    wideSrc: '/hero/slide-02-ternera-tab.webp',
+    alt: 'Despiece tradicional de la ternera halal certificada',
     position: 'object-center',
   },
   {
-    src: '/hero/hero-03.webp',
-    alt: 'Corte tomahawk halal de primera calidad',
+    kind: 'photo',
+    desktopIncluded: false,
+    mobileSrc: '/hero/slide-03-tomahawk.webp',
+    alt: 'Corte tomahawk halal sobre fondo negro',
     position: 'object-center',
   },
   {
-    src: '/hero/hero-04.webp',
-    alt: 'Selección de cortes frescos halal sobre pizarra',
+    kind: 'chart',
+    desktopIncluded: true,
+    mobileSrc: '/hero/slide-04-cordero-mob.webp',
+    wideSrc: '/hero/slide-04-cordero-tab.webp',
+    alt: 'Despiece tradicional del cordero halal certificado',
     position: 'object-center',
   },
   {
-    src: '/hero/hero-05.webp',
+    kind: 'photo',
+    desktopIncluded: false,
+    mobileSrc: '/hero/slide-05-costillar.webp',
     alt: 'Corte artesanal de costillar halal con romero',
     position: 'object-center',
   },
   {
-    src: '/hero/hero-06.webp',
-    alt: 'Carnicero mostrando pieza seleccionada halal',
+    kind: 'chart',
+    desktopIncluded: true,
+    mobileSrc: '/hero/slide-06-pollo-mob.webp',
+    wideSrc: '/hero/slide-06-pollo-tab.webp',
+    alt: 'Despiece tradicional del pollo halal certificado',
+    position: 'object-center',
+  },
+  {
+    kind: 'photo',
+    desktopIncluded: false,
+    mobileSrc: '/hero/slide-07-pieza.webp',
+    alt: 'Carnicero mostrando pieza tomahawk halal',
+    position: 'object-center',
+  },
+  {
+    kind: 'photo',
+    desktopIncluded: false,
+    mobileSrc: '/hero/slide-08-bodegon.webp',
+    alt: 'Bodegón de cortes frescos halal sobre pizarra',
     position: 'object-center',
   },
 ];
 ---
 
 <Layout transparentHeader={true}>
+  <!-- Intro loading solo 1ª vez en inicio (nunca en #secciones ni al volver atrás) -->
+  <DotCount client:only="react" variant="home" sessionKey="asalam:intro-home" />
+
   <!-- HERO FOTOGRÁFICO A ANCHO COMPLETO SOBRE NEGRO CON CROSSFADE CINEMATOGRÁFICO -->
   <section
     id="inicio"
-    class="relative w-full min-h-[calc(100lvh+48px)] sm:min-h-[100lvh] overflow-hidden bg-[#0d0b0a] flex flex-col justify-end"
+    data-hero-theme="dark"
+    class="relative w-full min-h-[calc(100lvh_+_68px)] sm:min-h-[100lvh] overflow-hidden bg-[#0d0b0a] flex flex-col justify-end"
     aria-label="Presentación principal"
   >
-    <!-- Fotos a ancho completo (sin franjas laterales) fundidas suavemente arriba y abajo hacia el negro -->
+    <!-- Fotos a ancho completo (sin franjas laterales) siempre debajo del header y fundidas hacia abajo -->
     <div
-      class="absolute inset-x-0 top-12 bottom-24 sm:top-0 sm:bottom-0 pointer-events-none"
+      class="absolute inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] bottom-24 sm:bottom-0 md:top-[5.25rem] z-0 overflow-hidden pointer-events-none"
       aria-hidden="true"
     >
       <div class="relative w-full h-full">
-        {HERO_SLIDES.map((slide, idx) => (
-          <img
-            src={slide.src}
-            alt={slide.alt}
-            data-hero-slide={idx}
-            style="transition: opacity 1800ms cubic-bezier(0.4, 0, 0.2, 1), transform 7000ms cubic-bezier(0.22, 1, 0.36, 1); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%);"
-            class={`hero-slide absolute inset-0 w-full h-full object-cover ${slide.position} will-change-[opacity,transform] ${
-              idx === 0 ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.04] z-0'
-            }`}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            fetchpriority={idx === 0 ? 'high' : 'auto'}
-            decoding="async"
-          />
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const reducedFallback =
+            idx === 0
+              ? 'motion-reduce:opacity-100 motion-reduce:z-10'
+              : idx === 1
+                ? 'lg:motion-reduce:opacity-100 lg:motion-reduce:z-10'
+                : '';
+          const visibilityClass = slide.desktopIncluded ? '' : 'lg:hidden';
+          const motionVariant =
+            slide.kind === 'chart' ? 'chart' : idx % 2 === 0 ? 'ken-a' : 'ken-b';
+
+          if (slide.kind === 'chart') {
+            return (
+              <div
+                data-hero-slide={idx}
+                data-desktop={slide.desktopIncluded ? 'true' : 'false'}
+                data-slide-kind={slide.kind}
+                data-motion={motionVariant}
+                class={`hero-slide absolute inset-0 w-full h-full bg-[#DFD1B7] will-change-[opacity,transform] opacity-0 z-0 ${visibilityClass} ${reducedFallback}`}
+              >
+                <picture class="block w-full h-full md:pt-4 md:pb-28 lg:pt-4 lg:pb-32">
+                  <source
+                    media="(min-width: 768px) and (orientation: landscape), (min-width: 1024px)"
+                    srcset={slide.wideSrc}
+                  />
+                  <img
+                    src={slide.mobileSrc}
+                    alt={slide.alt}
+                    class={`w-full h-full object-cover md:object-contain ${slide.position}`}
+                    loading={idx <= 1 ? 'eager' : 'lazy'}
+                    fetchpriority={idx <= 1 ? 'high' : 'auto'}
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+            );
+          }
+
+          return (
+            <img
+              src={slide.mobileSrc}
+              alt={slide.alt}
+              data-hero-slide={idx}
+              data-desktop={slide.desktopIncluded ? 'true' : 'false'}
+              data-slide-kind={slide.kind}
+              data-motion={motionVariant}
+              style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 80%, transparent 100%);"
+              class={`hero-slide absolute inset-0 w-full h-full object-cover ${slide.position} will-change-[opacity,transform] opacity-0 z-0 ${visibilityClass} ${reducedFallback}`}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchpriority={idx === 0 ? 'high' : 'auto'}
+              decoding="async"
+            />
+          );
+        })}
       </div>
     </div>
 
-    <!-- Fundido inferior suave para lectura nítida -->
+    <!-- Fundido inferior suave (oscuro en fotos; limpio en láminas pergamino dejando solo la base negra tras Safari) -->
     <div
-      class="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10"
+      id="hero-scrim-dark"
+      class="hero-scrim-dark absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="hero-scrim-base absolute inset-x-0 bottom-0 h-28 sm:h-16 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out opacity-0"
       aria-hidden="true"
     ></div>
 
-    <!-- Contenido único del Hero: Título + Subtítulo corto en 1 línea centrados abajo -->
-    <div class="relative z-20 w-full max-w-5xl mx-auto px-6 sm:px-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-12 flex flex-col items-center text-center">
-      <div class="max-w-2xl flex flex-col items-center gap-2">
-        <h1 class="font-serif text-[1.85rem] sm:text-5xl lg:text-[3.25rem] font-semibold text-white leading-[1.06] tracking-[-0.02em]">
+    <!-- Contenido único del Hero: Título H1 dominante + Subtítulo en Fraunces Italic sincronizados con el fondo -->
+    <div class="relative z-20 w-full site-rail pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pb-12 flex flex-col items-center text-center">
+      <div id="hero-copy" class="hero-copy max-w-3xl flex flex-col items-center gap-2.5">
+        <h1 class="hero-title t-h1" data-i18n="hero.title">
           Carnicería Halal en Palma de Mallorca
         </h1>
-        <p class="text-xs sm:text-sm uppercase tracking-[0.14em] text-white/75 font-medium">
+        <p class="hero-subtitle font-serif italic text-base sm:text-lg font-normal tracking-[0.01em] leading-snug" data-i18n="hero.subtitle">
           Tradición y corte halal desde 2018
         </p>
       </div>
     </div>
   </section>
 
-  <!-- Separador Marruecos entre Hero y Sobre nosotros -->
-  <SectionDivider class="pt-8 pb-0" />
-
-  <!-- 01 / SOBRE NOSOTROS (Efecto 21st.dev palabra por palabra + foto del dueño) -->
+  <!-- 01 / SOBRE NOSOTROS (transición limpia negro → crema, sin separador pegado al Hero) -->
   <AboutStory
     client:visible
     tagline={SITE.tagline}
@@ -100,108 +189,337 @@ const HERO_SLIDES = [
     imageAlt="Mohammed, fundador de Carnicería Asalam Halal en Palma de Mallorca"
   />
 
-  <!-- Separador Marruecos entre Sobre nosotros y Nuestros productos -->
+  <!-- Separador Marruecos simétrico 50/50 entre Sobre nosotros y Nuestros productos -->
   <SectionDivider />
 
-  <!-- 02 / NUESTROS PRODUCTOS (Carrusel orbital GSAP + botón a /catalogo en nueva pestaña) -->
+  <!-- 02 / NUESTROS PRODUCTOS (Carrusel orbital GSAP + botón a /catalogo) -->
   <MeatOrbitCarousel client:visible items={FEATURED_MEATS} />
 
-  <!-- Separador Marruecos antes de Mayoristas -->
-  <SectionDivider class="pb-8" />
+  <!-- Separador Marruecos simétrico 50/50 entre Nuestros productos y Hostelería -->
+  <SectionDivider />
 
-  <!-- 03 / SUBSECCIÓN PEQUEÑA MAYORISTAS -->
-  <section id="mayoristas" class="bg-burgundy text-paper py-16 sm:py-24">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="flex flex-col gap-2 max-w-xl">
-        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold-light">
-          03 · Hostelería y Restaurantes
-        </span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-white leading-[1.1]">
-          ¿Tienes un restaurante?
+  <!-- 03 / HOSTELERÍA Y RESTAURANTES (título arriba + foto alargada móvil) -->
+  <HospitalityShowcase
+    client:visible
+    variant="teaser"
+    mobileSrc="/hosteleria/fondo-movil.jpg"
+    desktopSrc="/hosteleria/fondo-tablet.jpg"
+  />
+
+  <!-- 04 / RESEÑAS DE CLIENTES (fondo crema cálido, transición natural desde foto oscura) -->
+  <ReviewsSection client:visible />
+
+  <!-- 05 / CONTACTO DIRECTO (transición limpia crema cálido → crema claro) -->
+  <section id="contacto" class="bg-paper pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
+    <div class="site-rail grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div class="lg:col-span-5 flex flex-col gap-2">
+        <h2 class="t-h2 text-ink" data-i18n="nav.contact">
+          Contacto
         </h2>
-        <p class="text-sm sm:text-base text-paper/80 leading-relaxed">
-          En Asalam Halal damos servicio directo de carne halal para restaurantes y hostelería en Palma de Mallorca.
+        <p class="t-lead font-medium text-burgundy">
+          <span data-i18n="contact.titlePrefix">Habla con</span>{' '}
+          <span data-i18n="contact.titleAccent">nuestro local.</span>
+        </p>
+        <p class="t-body text-ink-muted max-w-[36ch] pt-1" data-i18n="contact.subtitle">
+          Atención directa para pedidos, encargos y cualquier consulta en Palma.
         </p>
       </div>
 
-      <a
-        href="/mayoristas"
-        class="shrink-0 inline-flex items-center justify-center gap-3 px-7 py-4 min-h-[50px] bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-light hover:text-ink active:scale-[0.97] transition-[background-color,transform] duration-200"
-      >
-        <span>Servicio para restaurantes</span>
-        <span aria-hidden="true">→</span>
-      </a>
-    </div>
-  </section>
+      <div class="lg:col-span-7 border-t border-hairline">
+        <div class="py-5 sm:py-6 border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6">
+          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.directAttention">
+            Atención directa
+          </span>
+          <span class="t-h3 text-ink sm:text-end">
+            {SITE.contact.ownerName}
+          </span>
+        </div>
 
-  <!-- Separador Marruecos entre Mayoristas y Contacto -->
-  <SectionDivider class="pt-8" />
-
-  <!-- 04 / CONTACTO DIRECTO -->
-  <section id="contacto" class="bg-paper py-20 sm:py-28">
-    <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-      <div class="lg:col-span-4 flex flex-col gap-2">
-        <span class="text-xs font-semibold uppercase tracking-[0.16em] text-gold">04 · Contacto</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">
-          Encuéntranos en Palma
-        </h2>
-      </div>
-
-      <div class="lg:col-span-8 hairline-t">
         <a
-          href={SITE.contact.phoneHref}
-          class="py-5 hairline-b flex items-center justify-between gap-4 group"
+          href={SITE.contact.provisionalPhoneHref}
+          class="py-5 sm:py-6 min-h-[56px] border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6 group"
         >
-          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Teléfono</span>
-          <span class="font-serif text-2xl sm:text-3xl font-semibold text-burgundy group-hover:underline">
-            {SITE.contact.phoneDisplay}
+          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.phone">
+            Teléfono
+          </span>
+          <span class="inline-flex items-baseline gap-2 t-h3 text-burgundy group-hover:text-burgundy-dark transition-colors tabular-nums sm:justify-end" dir="ltr">
+            <span>{SITE.contact.provisionalPhoneDisplay}</span>
+            <span aria-hidden="true" class="text-base font-sans text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
           </span>
         </a>
 
         <a
           href={`mailto:${SITE.contact.email}`}
-          class="py-5 hairline-b flex items-center justify-between gap-4 group"
+          class="py-5 sm:py-6 min-h-[56px] border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6 group"
         >
-          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Email</span>
-          <span class="text-sm sm:text-base font-medium text-ink group-hover:text-burgundy break-all text-right">
-            {SITE.contact.email}
+          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.email">
+            Correo
           </span>
-        </a>
-
-        <a
-          href={SITE.contact.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="py-5 hairline-b flex items-center justify-between gap-4 group"
-        >
-          <span class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Ubicación</span>
-          <span class="text-sm sm:text-base font-medium text-ink group-hover:text-burgundy text-right">
-            {SITE.contact.cityLabel} · Ver en Maps ↗
+          <span class="inline-flex items-baseline gap-2 t-lead font-medium text-ink group-hover:text-burgundy transition-colors break-all sm:break-normal sm:justify-end" dir="ltr">
+            <span>{SITE.contact.email}</span>
+            <span aria-hidden="true" class="text-sm text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0">↗</span>
           </span>
         </a>
       </div>
     </div>
   </section>
 
-  <script>
-    const slides = Array.from(document.querySelectorAll<HTMLImageElement>('[data-hero-slide]'));
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <!-- Separador Marruecos simétrico 50/50 entre Contacto y ¿Dónde estamos? -->
+  <SectionDivider />
 
-    if (slides.length > 1 && !reducedMotion) {
-      let current = 0;
-      window.setInterval(() => {
-        const prev = slides[current];
-        const nextIndex = (current + 1) % slides.length;
-        const next = slides[nextIndex];
+  <!-- Mini subsección ¿Dónde estamos? (mapa rápido + abrir en Google Maps) -->
+  <LocationMiniSection />
 
-        prev.classList.remove('opacity-100', 'scale-100', 'z-10');
-        prev.classList.add('opacity-0', 'scale-[1.04]', 'z-0');
+  <!-- PREGUNTAS FRECUENTES (21st.dev adaptado a Asalam Halal) -->
+  <FaqSection client:visible />
 
-        next.classList.remove('opacity-0', 'scale-[1.04]', 'z-0');
-        next.classList.add('opacity-100', 'scale-100', 'z-10');
-
-        current = nextIndex;
-      }, 5500);
+  <style is:global>
+    /* Crossfade cinematográfico con solape real:
+       - Entrada (fade-in): 2.0s
+       - Nítida en pantalla: 4.0s
+       - Salida (fade-out): 2.0s mientras entra la siguiente
+       - Movimiento Ken Burns continuo durante los 8s completos */
+    .hero-slide {
+      transition: opacity 2000ms cubic-bezier(0.4, 0, 0.2, 1);
     }
+
+    @keyframes heroKenBurnsA {
+      0% {
+        transform: scale(1.01) translate3d(0%, 0%, 0);
+      }
+      100% {
+        transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+      }
+    }
+
+    @keyframes heroKenBurnsB {
+      0% {
+        transform: scale(1.09) translate3d(1.5%, -0.5%, 0);
+      }
+      100% {
+        transform: scale(1.01) translate3d(0%, 0.5%, 0);
+      }
+    }
+
+    @keyframes heroChartDrift {
+      0% {
+        transform: scale(0.985) translate3d(0, 8px, 0);
+      }
+      100% {
+        transform: scale(1.03) translate3d(0, -8px, 0);
+      }
+    }
+
+    .hero-slide.is-ken[data-motion='ken-a'] {
+      animation: heroKenBurnsA 8.2s linear both;
+    }
+
+    .hero-slide.is-ken[data-motion='ken-b'] {
+      animation: heroKenBurnsB 8.2s linear both;
+    }
+
+    .hero-slide.is-ken[data-motion='chart'] {
+      animation: heroChartDrift 8.2s linear both;
+    }
+
+    /* Adaptación cromática suave del título y subtítulo entre fotos oscuras y láminas pergamino */
+    .hero-title {
+      color: #ffffff;
+      transition: color 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.85);
+      transition: color 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #inicio[data-hero-theme='light'] .hero-title {
+      color: #161211;
+    }
+
+    #inicio[data-hero-theme='light'] .hero-subtitle {
+      color: #6d0e18;
+    }
+
+    #inicio[data-hero-theme='light'] .hero-scrim-dark {
+      opacity: 0;
+    }
+
+    #inicio[data-hero-theme='light'] .hero-scrim-base {
+      opacity: 1;
+    }
+
+    @keyframes heroCopyShift {
+      0% {
+        opacity: 0.72;
+        transform: translate3d(0, 5px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .hero-copy.is-shifting {
+      animation: heroCopyShift 850ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide,
+      .hero-title,
+      .hero-subtitle,
+      .hero-scrim-dark,
+      .hero-scrim-base {
+        transition: none !important;
+      }
+      .hero-slide.is-ken,
+      .hero-copy.is-shifting {
+        animation: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    const heroSection = document.getElementById('inicio');
+    const heroCopy = document.getElementById('hero-copy');
+    const allSlides = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+
+    const FADE_MS = 2000;
+    const HOLD_MS = 4000;
+    const STEP_MS = FADE_MS + HOLD_MS; // Cambio de imagen cada 6.0s (2s fade-in + 4s nítida)
+
+    const applyHeroTheme = (slide?: HTMLElement, animate = true) => {
+      if (!heroSection || !slide) return;
+      const nextTheme = slide.dataset.slideKind === 'chart' ? 'light' : 'dark';
+      const prevTheme = heroSection.dataset.heroTheme;
+      if (prevTheme === nextTheme) return;
+
+      heroSection.dataset.heroTheme = nextTheme;
+      if (animate && !reducedMotion && heroCopy) {
+        heroCopy.classList.remove('is-shifting');
+        void heroCopy.offsetWidth;
+        heroCopy.classList.add('is-shifting');
+      }
+    };
+
+    const timers = new Set<number>();
+    const addTimer = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+      return id;
+    };
+    const clearAllTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+    };
+
+    const getActiveList = () =>
+      desktopMq.matches
+        ? allSlides.filter((el) => el.dataset.desktop === 'true')
+        : allSlides;
+
+    const preloadSlide = (el?: HTMLElement) => {
+      if (!el) return;
+      const img = el instanceof HTMLImageElement ? el : el.querySelector('img');
+      if (!img) return;
+      img.loading = 'eager';
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    };
+
+    const resetSlideImmediate = (el: HTMLElement) => {
+      const prevTransition = el.style.transition;
+      el.style.transition = 'none';
+      el.classList.remove('opacity-100', 'z-10', 'z-20', 'is-ken');
+      el.classList.add('opacity-0', 'z-0');
+      void el.offsetWidth;
+      el.style.transition = prevTransition;
+    };
+
+    let activeSlides = getActiveList();
+    let current = 0;
+
+    const crossfadeToNext = () => {
+      if (reducedMotion || activeSlides.length < 2) return;
+
+      const prev = activeSlides[current];
+      const nextIndex = (current + 1) % activeSlides.length;
+      const next = activeSlides[nextIndex];
+      const afterNext = activeSlides[(nextIndex + 1) % activeSlides.length];
+
+      // Preparar el slide entrante en opacity: 0 sin transición previa
+      resetSlideImmediate(next);
+      preloadSlide(afterNext);
+
+      // Solape real (2.0s): prev se desvanece (opacity 1 -> 0) mientras next aparece encima (opacity 0 -> 1)
+      prev.classList.remove('opacity-100', 'z-20');
+      prev.classList.add('opacity-0', 'z-10');
+
+      next.classList.remove('opacity-0', 'z-0');
+      next.classList.add('opacity-100', 'z-20', 'is-ken');
+
+      // Sincroniza el color del título y subtítulo a mitad del crossfade
+      addTimer(() => applyHeroTheme(next, true), 450);
+
+      // Al terminar el solape (2.0s), prev queda limpio en z-0 y next pasa a z-10 estable
+      addTimer(() => {
+        resetSlideImmediate(prev);
+        next.classList.remove('z-20');
+        next.classList.add('z-10');
+      }, FADE_MS + 50);
+
+      current = nextIndex;
+      addTimer(crossfadeToNext, STEP_MS);
+    };
+
+    const startCarousel = () => {
+      clearAllTimers();
+      activeSlides = getActiveList();
+      current = 0;
+
+      if (reducedMotion) {
+        applyHeroTheme(activeSlides[0], false);
+        allSlides.forEach((el) => {
+          el.classList.remove('is-ken');
+          if (el === activeSlides[0]) {
+            el.classList.remove('opacity-0', 'z-0', 'z-20');
+            el.classList.add('opacity-100', 'z-10');
+          } else {
+            el.classList.remove('opacity-100', 'z-10', 'z-20');
+            el.classList.add('opacity-0', 'z-0');
+          }
+        });
+        return;
+      }
+
+      allSlides.forEach((el) => resetSlideImmediate(el));
+      const first = activeSlides[0];
+      if (!first) return;
+
+      applyHeroTheme(first, false);
+      preloadSlide(first);
+      if (activeSlides[1]) preloadSlide(activeSlides[1]);
+
+      // Entrada suave (fade-in 2.0s) del primer slide al cargar
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          first.classList.remove('opacity-0', 'z-0');
+          first.classList.add('opacity-100', 'z-10', 'is-ken');
+
+          if (activeSlides.length > 1) {
+            addTimer(crossfadeToNext, STEP_MS);
+          }
+        });
+      });
+    };
+
+    startCarousel();
+    desktopMq.addEventListener('change', startCarousel);
   </script>
 </Layout>

@@ -1,0 +1,62 @@
+---
+import { SITE } from '../data/site';
+
+const LAT = 39.5741043;
+const LNG = 2.6626021;
+const EMBED_URL = `https://maps.google.com/maps?q=${LAT},${LNG}&z=16&hl=es&output=embed`;
+---
+
+<section
+  id="ubicacion"
+  aria-labelledby="donde-estamos-title"
+  class="bg-paper pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
+>
+  <div class="site-rail">
+    <div class="flex flex-col items-center gap-6 sm:gap-8">
+      <!-- Título centrado, sin subtítulo -->
+      <h2
+        id="donde-estamos-title"
+        data-i18n="location.title"
+        class="t-h2 text-ink text-center"
+      >
+        ¿Dónde estamos?
+      </h2>
+
+      <!-- Mapa sencillo de Google Maps, rectangular y rápido -->
+      <div class="relative w-full h-[270px] sm:h-[340px] lg:h-[380px] rounded-2xl overflow-hidden border border-ink/15 bg-paper-alt shadow-[0_10px_30px_rgba(22,18,17,0.06)]">
+        <iframe
+          title={`Mapa de ubicación de ${SITE.brandFullName} en ${SITE.city}`}
+          src={EMBED_URL}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          class="w-full h-full border-0"
+        ></iframe>
+      </div>
+
+      <!-- Botón pequeño y centrado abajo (área táctil 44px) -->
+      <a
+        href={SITE.contact.mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
+      >
+        <span data-i18n="location.openMaps">Abrir en Google Maps</span>
+        <svg
+          aria-hidden="true"
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>

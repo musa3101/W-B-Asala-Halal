@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useI18n } from '../i18n';
 
 interface Props {
   tagline: string;
@@ -12,6 +13,8 @@ const PARAGRAPHS = [
   'Seguimos creciendo sin perder de vista aquello que nos trajo hasta aquí: calidad, cercanía y confianza.',
 ];
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
 function AnimatedWords({
   text,
   baseDelay = 0,
@@ -21,7 +24,13 @@ function AnimatedWords({
   baseDelay?: number;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
   const words = text.split(' ');
+
+  if (reduce) {
+    return <p className={className}>{text}</p>;
+  }
+
   return (
     <motion.p
       initial="hidden"
@@ -45,7 +54,7 @@ function AnimatedWords({
               },
             },
           }}
-          className="inline-block mr-[0.28em]"
+          className="inline-block me-[0.28em]"
         >
           {word}
         </motion.span>
@@ -54,62 +63,74 @@ function AnimatedWords({
   );
 }
 
-export default function AboutStory({ tagline, imageSrc, imageAlt }: Props) {
+export default function AboutStory({ imageSrc, imageAlt }: Props) {
+  const reduce = useReducedMotion();
+  const { t, locale } = useI18n();
+
   return (
     <section
       id="nosotros"
       className="relative overflow-hidden bg-paper"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div className="site-rail pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
         {/* Texto arriba en móvil / izquierda en tablet y ordenador */}
-        <div className="md:col-span-7 flex flex-col gap-5">
-          <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-            01 · Sobre nosotros
-          </span>
-
+        <div className="md:col-span-7 flex flex-col gap-3.5 sm:gap-4">
           <motion.h2
-            initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, filter: 'blur(6px)' }}
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-ink leading-[1.08] tracking-[-0.015em]"
+            transition={{ duration: 0.45, ease: EASE }}
+            className="t-h2 text-ink"
           >
-            {tagline}
+            {t.nav.about}
           </motion.h2>
 
-          <div className="flex flex-col gap-4 text-base sm:text-lg text-ink/85 leading-relaxed max-w-[58ch]">
-            <AnimatedWords text={PARAGRAPHS[0]} baseDelay={0.05} />
-            <AnimatedWords text={PARAGRAPHS[1]} baseDelay={0.25} />
+          <p className="t-lead font-medium text-burgundy">
+            {t.about.tagline}
+          </p>
+
+          <div key={locale} className="flex flex-col gap-4 t-body text-ink/85 max-w-[58ch] pt-1">
+            <AnimatedWords text={t.about.paragraphs[0]} baseDelay={0.05} />
+            <AnimatedWords text={t.about.paragraphs[1]} baseDelay={0.25} />
             <AnimatedWords
-              text={PARAGRAPHS[2]}
+              text={t.about.paragraphs[2]}
               baseDelay={0.45}
               className="font-medium text-ink"
             />
           </div>
         </div>
 
-        {/* Foto debajo en móvil / derecha en tablet y ordenador */}
+        {/* Foto más compacta y alargada en móvil; reveal lateral suave al hacer scroll */}
         <motion.figure
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={
+            reduce
+              ? { opacity: 0 }
+              : { opacity: 0, x: 28, clipPath: 'inset(0% 0% 0% 100%)' }
+          }
+          whileInView={
+            reduce
+              ? { opacity: 1 }
+              : { opacity: 1, x: 0, clipPath: 'inset(0% 0% 0% 0%)' }
+          }
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="md:col-span-5 flex flex-col gap-3"
+          transition={{ duration: 0.85, ease: EASE }}
+          className="md:col-span-5 w-full max-w-[260px] sm:max-w-[300px] md:max-w-none mx-auto flex flex-col gap-3"
         >
-          <div className="overflow-hidden rounded-2xl shadow-[0_18px_45px_rgba(22,18,17,0.14)] bg-ink">
+          <div className="overflow-hidden rounded-2xl border border-hairline">
             <img
               src={imageSrc}
               alt={imageAlt}
               width="896"
               height="1119"
-              className="w-full h-auto aspect-[4/5] object-cover object-top"
+              className="w-full h-auto aspect-[3/4] object-cover object-top block"
               loading="lazy"
               decoding="async"
             />
           </div>
-          <figcaption className="flex items-center justify-between px-1 text-xs text-ink-muted">
-            <span className="font-serif text-sm font-semibold text-ink">Mohammed</span>
-            <span className="uppercase tracking-[0.12em] text-[11px]">Fundador · Asalam Halal</span>
+          <figcaption className="px-1 text-center md:text-left">
+            <span className="font-display italic text-base sm:text-lg font-extrabold text-burgundy tracking-[-0.01em]">
+              Mohammed
+            </span>
           </figcaption>
         </motion.figure>
       </div>

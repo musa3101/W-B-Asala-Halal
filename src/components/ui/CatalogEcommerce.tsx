@@ -1,11 +1,14 @@
 import * as React from 'react';
-import { ChevronDown, MessageCircle, Phone, X } from 'lucide-react';
+import { Check, Mail, MessageCircle, SlidersHorizontal, X } from 'lucide-react';
 import {
   FILTER_CATEGORIES,
   type MeatCategory,
   type MeatItem,
 } from '../../data/catalog';
 import { cn } from '../../lib/utils';
+import { lockScroll, unlockScroll } from '../../lib/scrollLock';
+import { goBackOr } from '../../lib/navMemory';
+import { useI18n } from '../../i18n';
 
 type CategoryFilter = 'all' | MeatCategory;
 
@@ -14,47 +17,43 @@ interface Props {
   city: string;
   phoneDisplay: string;
   phoneHref: string;
+  email: string;
   whatsappIntl: string;
 }
 
 interface ProductCardProps {
   product: MeatItem;
+  displayTitle: string;
   index: number;
   onSelect: (item: MeatItem) => void;
 }
 
-function ProductCard({ product, index, onSelect }: ProductCardProps) {
+function ProductCard({ product, displayTitle, index, onSelect }: ProductCardProps) {
   return (
     <article data-slot="product-card" className="group relative flex flex-col">
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="text-left flex flex-col gap-2.5 sm:gap-3 w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-xl"
+        className="text-start flex flex-col gap-3 w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-2xl"
       >
-        {/* Foto 1:1 limpia sin píldoras ni texto encima; conserva el isotipo AH intacto */}
-        <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-hairline bg-[#0d0b0a] shadow-[0_4px_18px_rgba(22,18,17,0.06)]">
+        {/* Foto 1:1 protagonista y limpia; conserva el isotipo AH intacto */}
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-hairline/70 bg-[#0d0b0a] shadow-[0_10px_28px_rgba(22,18,17,0.08)]">
           <img
             src={product.image}
-            alt={product.inventoryName}
+            alt={displayTitle}
             width={900}
             height={900}
-            loading={index < 4 ? 'eager' : 'lazy'}
+            loading={index < 3 ? 'eager' : 'lazy'}
             decoding="async"
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
           />
         </div>
 
-        {/* Texto limpio bajo la foto (sin SKU a primera vista) */}
-        <div className="flex flex-col gap-0.5 px-0.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.13em] text-gold truncate">
-            {product.categoryLabel}
-          </span>
-          <h3 className="font-serif text-[1.08rem] sm:text-xl font-semibold text-ink leading-[1.15] text-pretty group-hover:text-burgundy transition-colors">
-            {product.subtitle}
+        {/* Solo el nombre limpio del corte bajo la foto */}
+        <div className="flex items-center justify-between gap-2 px-1">
+          <h3 className="t-h4 text-ink group-hover:text-burgundy transition-colors">
+            {displayTitle}
           </h3>
-          <p className="text-xs text-ink-muted line-clamp-1 leading-snug">
-            {product.inventoryName}
-          </p>
         </div>
       </button>
     </article>
@@ -63,41 +62,45 @@ function ProductCard({ product, index, onSelect }: ProductCardProps) {
 
 export default function CatalogEcommerce({
   items,
-  city,
-  phoneDisplay,
-  phoneHref,
+  email,
   whatsappIntl,
 }: Props) {
+  const { t } = useI18n();
   const [category, setCategory] = React.useState<CategoryFilter>('all');
+  const [filterOpen, setFilterOpen] = React.useState(false);
   const [selected, setSelected] = React.useState<MeatItem | null>(null);
+  const filterRef = React.useRef<HTMLDivElement | null>(null);
 
-  const categoryCounts = React.useMemo(() => {
-    const counts: Record<CategoryFilter, number> = {
-      all: items.length,
-      ternera: 0,
-      adobados: 0,
-      elaborados: 0,
-      cordero: 0,
+  React.useEffect(() => {
+    if (!filterOpen) return;
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) {
+        setFilterOpen(false);
+      }
     };
-    for (const item of items) {
-      counts[item.category] += 1;
-    }
-    return counts;
-  }, [items]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [filterOpen]);
 
   const results = React.useMemo(() => {
     if (category === 'all') return items;
     return items.filter((item) => item.category === category);
   }, [items, category]);
 
-  const resultLabel = `${results.length} ${results.length === 1 ? 'corte' : 'cortes'}`;
-
-  // Bloqueo de scroll + cierre con Escape al abrir la ficha de detalle
+  // Bloqueo de scroll iOS-safe + cierre con Escape al abrir la ficha de detalle
   React.useEffect(() => {
     if (!selected) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelected(null);
@@ -105,83 +108,133 @@ export default function CatalogEcommerce({
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlockScroll();
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [selected]);
 
   const buildWhatsappHref = (item: MeatItem) => {
+    const itemName = t.catalog.items[item.id]?.subtitle ?? item.inventoryName;
     const text = encodeURIComponent(
-      `Hola Asalam Halal, quería consultar disponibilidad en mostrador de ${item.inventoryName} (Ref. ${item.sku}).`
+      `${t.catalog.whatsappGreeting} ${itemName} (Ref. ${item.sku}).`
     );
     return `https://wa.me/${whatsappIntl}?text=${text}`;
   };
 
   return (
-    <section data-slot="category-page" className="bg-paper py-8 sm:py-14 md:py-16">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 sm:gap-10 px-4 sm:px-8">
-        {/* Cabecera editorial limpia */}
-        <div data-slot="category-header" className="flex max-w-2xl flex-col gap-2.5 sm:gap-3.5">
-          <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
-            <a
-              href="/"
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted hover:text-burgundy transition-colors min-h-[36px]"
-            >
-              <span aria-hidden="true">←</span>
-              <span>Inicio</span>
-            </a>
-            <span className="hidden min-[360px]:inline text-ink/20" aria-hidden="true">
-              /
-            </span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
-              Catálogo · {city}
-            </span>
+    <section data-slot="category-page" className="bg-paper pt-8 pb-14 sm:py-14 md:py-16">
+      <div className="site-rail flex flex-col gap-6 sm:gap-10">
+        {/* Cabecera limpia: título y subtítulo + icono de filtro táctil 44px en móvil */}
+        <div ref={filterRef} className="flex flex-col gap-4">
+          <div
+            data-slot="category-header"
+            className="flex items-start justify-between gap-4"
+          >
+            <div className="flex max-w-xl flex-col gap-2.5 sm:gap-3">
+              <h1 className="t-h1 text-ink">
+                {t.catalog.titlePrefix}{' '}
+                <span className="text-burgundy">{t.catalog.titleAccent}</span>
+              </h1>
+
+              <p className="t-lead text-ink-muted max-w-[44ch]">
+                {t.catalog.subtitle}
+              </p>
+            </div>
+
+            {/* Icono de filtro minimalista en esquina derecha (44px táctil) */}
+            <div className="shrink-0 pt-1 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                aria-label={t.catalog.filterAria}
+                aria-expanded={filterOpen}
+                aria-controls="mobile-category-panel"
+                className={cn(
+                  'relative size-11 rounded-full border flex items-center justify-center transition-colors cursor-pointer active:scale-95 touch-manipulation',
+                  filterOpen || category !== 'all'
+                    ? 'border-burgundy bg-burgundy/5 text-burgundy'
+                    : 'border-hairline bg-white/90 text-ink hover:border-ink/40'
+                )}
+              >
+                <SlidersHorizontal className="size-4" />
+                {category !== 'all' && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 right-2 size-1.5 rounded-full bg-burgundy"
+                  />
+                )}
+              </button>
+            </div>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-ink leading-[1.06] tracking-[-0.02em] text-balance">
-            Nuestros cortes y <span className="text-burgundy">selección halal</span>
-          </h1>
-
-          <p className="text-sm sm:text-base leading-relaxed text-ink-muted max-w-[56ch]">
-            Cortes frescos preparados cada día en mostrador. Explora nuestras especialidades
-            halal para particulares, familias y hostelería.
-          </p>
+          {/* Bandeja desplegable en flujo normal (empuja las fotos hacia abajo, nunca las tapa) */}
+          {filterOpen && (
+            <div
+              id="mobile-category-panel"
+              role="menu"
+              aria-label={t.catalog.categoriesHeading}
+              className="lg:hidden rounded-2xl bg-white/80 border border-hairline p-2 flex flex-col gap-1"
+            >
+              {[
+                { value: 'all' as CategoryFilter, label: t.catalog.allLong },
+                ...FILTER_CATEGORIES.map((c) => ({
+                  value: c.value as CategoryFilter,
+                  label: t.catalog.categoryLabels[c.value],
+                })),
+              ].map((opt) => {
+                const active = category === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    onClick={() => {
+                      setCategory(opt.value);
+                      setFilterOpen(false);
+                    }}
+                    className={cn(
+                      'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm text-start transition-colors cursor-pointer',
+                      active
+                        ? 'bg-ink text-paper font-medium'
+                        : 'text-ink/85 hover:bg-paper-alt'
+                    )}
+                  >
+                    <span>{opt.label}</span>
+                    {active && <Check className="size-4 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Layout: Sidebar minimalista en desktop + Grid 2/3 cols */}
-        <div className="grid gap-8 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-12">
-          {/* Sidebar de categorías (solo Desktop) */}
+        {/* Layout: Sidebar minimalista en desktop + Galería protagonista */}
+        <div className="grid gap-6 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12">
+          {/* Sidebar de categorías (solo Desktop, sin conteos) */}
           <aside
             data-slot="category-filters"
-            aria-label="Categorías del catálogo"
+            aria-label={t.catalog.categoriesHeading}
             className="hidden lg:sticky lg:top-24 lg:block lg:self-start"
           >
             <div className="border-b border-hairline pb-3 mb-4">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                Categorías
+                {t.catalog.categoriesHeading}
               </span>
             </div>
-            <nav className="flex flex-col gap-1" aria-label="Filtrar por categoría">
+            <nav className="flex flex-col gap-1" aria-label={t.catalog.filterAria}>
               <button
                 type="button"
                 onClick={() => setCategory('all')}
                 aria-current={category === 'all' ? 'true' : undefined}
                 className={cn(
-                  'flex items-center justify-between min-h-[42px] px-3 -mx-3 rounded-lg text-sm transition-colors cursor-pointer',
+                  'flex items-center min-h-[40px] px-3 -mx-3 rounded-lg text-sm transition-colors cursor-pointer text-start',
                   category === 'all'
                     ? 'bg-ink text-paper font-medium'
                     : 'text-ink/80 hover:bg-paper-alt/80 hover:text-ink'
                 )}
               >
-                <span>Todas las categorías</span>
-                <span
-                  className={cn(
-                    'text-xs tabular-nums',
-                    category === 'all' ? 'text-paper/75' : 'text-ink-muted'
-                  )}
-                >
-                  {categoryCounts.all}
-                </span>
+                {t.catalog.allShort}
               </button>
 
               {FILTER_CATEGORIES.map((cat) => {
@@ -193,21 +246,13 @@ export default function CatalogEcommerce({
                     onClick={() => setCategory(cat.value)}
                     aria-current={active ? 'true' : undefined}
                     className={cn(
-                      'flex items-center justify-between min-h-[42px] px-3 -mx-3 rounded-lg text-sm transition-colors cursor-pointer',
+                      'flex items-center min-h-[40px] px-3 -mx-3 rounded-lg text-sm transition-colors cursor-pointer text-start',
                       active
                         ? 'bg-ink text-paper font-medium'
                         : 'text-ink/80 hover:bg-paper-alt/80 hover:text-ink'
                     )}
                   >
-                    <span>{cat.label}</span>
-                    <span
-                      className={cn(
-                        'text-xs tabular-nums',
-                        active ? 'text-paper/75' : 'text-ink-muted'
-                      )}
-                    >
-                      {categoryCounts[cat.value]}
-                    </span>
+                    {t.catalog.categoryLabels[cat.value]}
                   </button>
                 );
               })}
@@ -216,45 +261,17 @@ export default function CatalogEcommerce({
 
           {/* Columna de resultados */}
           <div data-slot="category-results" className="flex min-w-0 flex-col gap-5 sm:gap-6">
-            {/* Barra superior limpia: selector único de categorías en móvil + contador */}
-            <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
-              <div className="relative flex-1 sm:max-w-xs lg:hidden">
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as CategoryFilter)}
-                  aria-label="Filtrar por categoría"
-                  className="w-full appearance-none min-h-[44px] pl-3.5 pr-10 rounded-lg bg-white border border-hairline text-[16px] sm:text-sm font-medium text-ink focus:outline-none focus:border-burgundy transition-colors cursor-pointer"
-                >
-                  <option value="all">Todas las categorías ({categoryCounts.all})</option>
-                  {FILTER_CATEGORIES.map((cat) => (
-                    <option key={cat.value} value={cat.value}>
-                      {cat.label} ({categoryCounts[cat.value]})
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="size-4 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                />
-              </div>
-
-              <p
-                aria-live="polite"
-                className="text-sm tabular-nums text-ink-muted font-medium shrink-0"
-              >
-                {resultLabel}
-              </p>
-            </div>
-
-            {/* Grid de productos (2 cols móvil, 3 cols tablet/desktop) */}
+            <h2 className="sr-only">{t.catalog.categoriesHeading}</h2>
+            {/* Galería de productos: 2 cols limpias en móvil, 2 cols tablet, 3 cols desktop */}
             <div
               data-slot="product-grid"
-              className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-8"
+              className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-8 lg:grid-cols-3"
             >
               {results.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  displayTitle={t.catalog.items[product.id]?.subtitle ?? product.subtitle}
                   index={index}
                   onSelect={setSelected}
                 />
@@ -262,12 +279,59 @@ export default function CatalogEcommerce({
             </div>
           </div>
         </div>
+
+        {/* CTA final sencillo: WhatsApp + Email */}
+        <div className="mt-8 sm:mt-12 rounded-2xl bg-[#141110] text-paper px-6 py-9 sm:px-10 sm:py-11 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10 text-center lg:text-start">
+          <div className="flex flex-col items-center lg:items-start gap-2 max-w-lg">
+            <h2 className="t-h3 text-paper">
+              {t.catalog.ctaTitle}
+            </h2>
+            <p className="t-body text-paper/75">
+              {t.catalog.ctaSubtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto shrink-0">
+            <a
+              href={`https://wa.me/${whatsappIntl}?text=${encodeURIComponent(t.catalog.ctaWhatsappMsg)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 rounded-xl bg-burgundy text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform]"
+            >
+              <MessageCircle className="size-4" />
+              <span>{t.catalog.ctaWhatsapp}</span>
+            </a>
+            <a
+              href={`mailto:${email}?subject=${encodeURIComponent(t.catalog.ctaEmailSubject)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 rounded-xl border border-white/20 bg-white/5 text-paper text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white/15 active:scale-[0.98] transition-[background-color,transform]"
+            >
+              <Mail className="size-4" />
+              <span>{t.catalog.ctaEmail}</span>
+            </a>
+          </div>
+        </div>
+        {/* Minibotón centrado al final (44px táctil): vuelve a 02 · Nuestros productos */}
+        <div className="pt-2 flex justify-center">
+          <a
+            href="/#productos"
+            onClick={(e) => {
+              e.preventDefault();
+              goBackOr('/#productos');
+            }}
+            className="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
+          >
+            <span aria-hidden="true" className="rtl:rotate-180">←</span>
+            <span>{t.hospitality.form.back}</span>
+          </a>
+        </div>
       </div>
 
-      {/* VISTA DE DETALLE: PANTALLA COMPLETA EN MÓVIL + MODAL CENTRADO EN ESCRITORIO */}
+      {/* VISTA DE DETALLE: PANTALLA COMPLETA EN MÓVIL + MODAL CENTRADO EN ESCRITORIO (z-80 sobre header) */}
       {selected && (
         <div
-          className="fixed inset-0 z-50 bg-paper sm:bg-ink/70 sm:backdrop-blur-xs flex sm:items-center sm:justify-center sm:p-6"
+          className="fixed inset-0 z-80 bg-paper sm:bg-ink/70 sm:backdrop-blur-xs flex sm:items-center sm:justify-center sm:p-6"
           onClick={() => setSelected(null)}
           role="dialog"
           aria-modal="true"
@@ -281,7 +345,7 @@ export default function CatalogEcommerce({
             <div className="relative aspect-square w-full bg-[#0d0b0a] shrink-0">
               <img
                 src={selected.image}
-                alt={selected.inventoryName}
+                alt={t.catalog.items[selected.id]?.subtitle ?? selected.inventoryName}
                 width={900}
                 height={900}
                 className="w-full h-full object-cover"
@@ -289,85 +353,51 @@ export default function CatalogEcommerce({
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                aria-label="Cerrar detalle"
+                aria-label={t.catalog.closeDetail}
                 className="sm:hidden fixed top-[calc(0.75rem+env(safe-area-inset-top))] right-4 z-10 size-11 rounded-full bg-[#161211]/80 backdrop-blur-sm text-white border border-white/15 flex items-center justify-center shadow-md active:scale-95 transition-transform cursor-pointer"
               >
                 <X className="size-5" />
               </button>
             </div>
 
-            {/* Contenido y botones con espacio cómodo para Safari en iPhone */}
-            <div className="flex-1 p-5 sm:p-7 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pb-7 flex flex-col justify-between gap-6">
+            {/* Contenido limpio: categoría, título, descripción y botón único de WhatsApp */}
+            <div className="flex-1 p-6 sm:p-8 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:pb-8 flex flex-col justify-between gap-8">
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">
-                    {selected.categoryLabel}
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
+                    {t.catalog.items[selected.id]?.categoryLabel ?? selected.categoryLabel}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelected(null)}
-                    aria-label="Cerrar detalle"
+                    aria-label={t.catalog.closeDetail}
                     className="hidden sm:flex size-10 -mt-2 -mr-2 items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper-alt cursor-pointer"
                   >
                     <X className="size-5" />
                   </button>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <h3
-                    id="modal-meat-title"
-                    className="font-serif text-3xl font-semibold text-ink leading-[1.08]"
-                  >
-                    {selected.subtitle}
-                  </h3>
-                  <p className="text-xs font-medium text-ink-muted">
-                    {selected.inventoryName}
-                  </p>
-                </div>
+                <h3
+                  id="modal-meat-title"
+                  className="font-serif text-3xl sm:text-4xl font-semibold text-ink leading-[1.08]"
+                >
+                  {t.catalog.items[selected.id]?.subtitle ?? selected.subtitle}
+                </h3>
 
-                <p className="text-sm text-ink/85 leading-relaxed">
-                  {selected.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {selected.idealFor.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-paper-alt text-ink/85"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <p className="text-[11px] text-ink-muted/75 tabular-nums pt-1">
-                  Referencia: {selected.sku}
+                <p className="text-sm sm:text-base text-ink/80 leading-relaxed pt-1">
+                  {t.catalog.items[selected.id]?.description ?? selected.description}
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-hairline flex flex-col gap-2.5">
-                <p className="text-xs text-ink-muted">
-                  Disponible en mostrador en {city}. Consúltanos para encargos:
-                </p>
-                <div className="flex flex-col gap-2.5">
-                  <a
-                    href={phoneHref}
-                    className="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-lg bg-burgundy text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform]"
-                  >
-                    <Phone className="size-4" />
-                    <span>Llamar · {phoneDisplay}</span>
-                  </a>
-                  <a
-                    href={buildWhatsappHref(selected)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-lg border border-hairline bg-white text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink active:scale-[0.98] transition-[border-color,transform]"
-                  >
-                    <MessageCircle className="size-4 text-burgundy" />
-                    <span>Consultar por WhatsApp</span>
-                  </a>
-                </div>
-              </div>
+              <a
+                href={buildWhatsappHref(selected)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 min-h-[50px] px-6 rounded-xl bg-burgundy text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform]"
+              >
+                <MessageCircle className="size-4" />
+                <span>{t.catalog.consultWhatsapp}</span>
+              </a>
             </div>
           </div>
         </div>
