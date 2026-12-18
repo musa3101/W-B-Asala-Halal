@@ -87,6 +87,26 @@ const HERO_SLIDES: HeroSlide[] = [
 ---
 
 <Layout transparentHeader={true}>
+  <!-- Estado síncrono previo a la hidratación para coordinar DotCount y HeroStrokeTitle sin race conditions -->
+  <script is:inline>
+    (function () {
+      var w = window;
+      var willPlay = true;
+      try {
+        var navEntry =
+          performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (navEntry && navEntry.type === 'back_forward') willPlay = false;
+        else if (w.location.hash && w.location.hash !== '#inicio') willPlay = false;
+        else if ((w.scrollY || w.pageYOffset || 0) > 40) willPlay = false;
+        else if (w.sessionStorage.getItem('asalam:intro-home') === '1') willPlay = false;
+      } catch (e) {
+        // Modo privado estricto: mantener willPlay = true
+      }
+      w.__asalamHomeIntroState = willPlay ? 'pending' : 'done';
+      w.__asalamIntroDone = !willPlay;
+    })();
+  </script>
+
   <!-- Intro loading solo 1ª vez en inicio (nunca en #secciones ni al volver atrás) -->
   <DotCount client:only="react" variant="home" sessionKey="asalam:intro-home" />
 

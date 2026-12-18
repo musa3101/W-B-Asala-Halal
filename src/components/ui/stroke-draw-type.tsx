@@ -826,9 +826,25 @@ export interface HeroStrokeTitleProps {
   className?: string;
 }
 
+type AsalamIntroWindow = Window & {
+  __asalamIntroDone?: boolean;
+  __asalamHomeIntroState?: 'pending' | 'playing' | 'revealing' | 'done';
+};
+
 function shouldWaitForHomeIntro(): boolean {
-  if (typeof window === 'undefined') return false;
-  if ((window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone) return false;
+  if (typeof window === 'undefined') return true;
+  const w = window as AsalamIntroWindow;
+  if (w.__asalamHomeIntroState === 'done') return false;
+  if (
+    w.__asalamHomeIntroState === 'pending' ||
+    w.__asalamHomeIntroState === 'playing' ||
+    w.__asalamHomeIntroState === 'revealing'
+  ) {
+    return true;
+  }
+  if (w.__asalamIntroDone === true) return false;
+  if (w.__asalamIntroDone === false) return true;
+
   const navEntry = performance.getEntriesByType?.('navigation')?.[0] as
     | PerformanceNavigationTiming
     | undefined;
@@ -855,31 +871,36 @@ export function HeroStrokeTitle({
   useEffect(() => {
     if (introReady) return;
 
-    let revealTimer: number | null = null;
-    const startAfterReveal = () => {
-      if (revealTimer !== null) return;
-      revealTimer = window.setTimeout(() => {
-        setIntroReady(true);
-      }, 260);
+    const w = window as AsalamIntroWindow;
+    let failsafe: number | null = null;
+    const clearFailsafe = () => {
+      if (failsafe !== null) {
+        window.clearTimeout(failsafe);
+        failsafe = null;
+      }
     };
     const startNow = () => {
-      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      clearFailsafe();
       setIntroReady(true);
     };
+    const onReveal = () => {
+      // Si ya empezó la apertura circular (1250ms), acortamos el failsafe por seguridad
+      clearFailsafe();
+      failsafe = window.setTimeout(startNow, 1800);
+    };
 
-    if ((window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone) {
+    if (w.__asalamHomeIntroState === 'done' || w.__asalamIntroDone === true) {
       startNow();
       return;
     }
 
-    window.addEventListener('asalam:intro-reveal', startAfterReveal, { once: true });
+    window.addEventListener('asalam:intro-reveal', onReveal, { once: true });
     window.addEventListener('asalam:intro-done', startNow, { once: true });
-    const failsafe = window.setTimeout(startNow, 6500);
+    failsafe = window.setTimeout(startNow, 9000);
 
     return () => {
-      if (revealTimer !== null) window.clearTimeout(revealTimer);
-      window.clearTimeout(failsafe);
-      window.removeEventListener('asalam:intro-reveal', startAfterReveal);
+      clearFailsafe();
+      window.removeEventListener('asalam:intro-reveal', onReveal);
       window.removeEventListener('asalam:intro-done', startNow);
     };
   }, [introReady]);
