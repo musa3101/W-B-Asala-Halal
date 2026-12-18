@@ -9,6 +9,7 @@ import {
 import { useI18n } from '../../i18n';
 import { TextRoll } from './text-roll';
 import LinkButton from './link-button';
+import ShimmerButton from './shimmer-button';
 
 /**
  * Carrusel continuo infinito en GPU (`translate3d`) — cero conflicto con el scroll nativo de Safari iOS.
@@ -23,6 +24,7 @@ interface ReviewsSectionProps {
   kicker?: string;
   reviews?: ClientReview[];
   googleMapsUrl?: string;
+  writeReviewUrl?: string;
   averageRating?: string;
 }
 
@@ -141,6 +143,7 @@ function ReviewSlide({
 export default function ReviewsSection({
   reviews = CLIENT_REVIEWS,
   googleMapsUrl = REVIEWS_SUMMARY.googleMapsReviewsUrl,
+  writeReviewUrl = REVIEWS_SUMMARY.googleMapsWriteReviewUrl,
   averageRating = REVIEWS_SUMMARY.averageRating,
 }: ReviewsSectionProps) {
   const { t } = useI18n();
@@ -438,13 +441,22 @@ export default function ReviewsSection({
         </div>
       </div>
 
-      {/* Botón secundario animado «Leer más reseñas» */}
-      <div className="site-rail mt-6 sm:mt-8 flex justify-center">
-        <LinkButton
+      {/* Acciones de reseñas: botón principal «Leer más reseñas» + botón secundario «Ponnos una reseña» */}
+      <div className="site-rail mt-7 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+        <ShimmerButton
           href={googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="dark"
+          text={t.reviews.readMore}
+          icon={<ArrowUpRight className="size-4" />}
+          className="w-full sm:w-auto max-w-xs sm:max-w-none"
+        />
+        <LinkButton
+          href={writeReviewUrl}
           linkProps={{ target: '_blank', rel: 'noopener noreferrer' }}
-          btnText={t.reviews.readMore}
-          mobileText={t.reviews.readMore}
+          btnText={t.reviews.leaveReview}
+          mobileText={t.reviews.leaveReview}
           textColor="#161211"
           hoverColor="#6D0E18"
           clickedColor="#6D0E18"

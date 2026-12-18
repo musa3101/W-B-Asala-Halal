@@ -25,6 +25,15 @@ export const es: TranslationDictionary = {
     title: 'Carnicería Halal en Palma de Mallorca',
     subtitle: 'Tradición y corte halal desde 2018',
   },
+  ribbon: {
+    ariaLabel: 'Información destacada de Carnicería Asalam Halal',
+    items: [
+      'A 2 minutos de Pere Garau',
+      'Carne 100% Halal certificada',
+      'Pedidos para particulares y restaurantes',
+      'Abierto todos los días',
+    ],
+  },
   about: {
     kicker: '01 · Sobre nosotros',
     tagline: 'Desde 2018, cerca de nuestra gente.',
@@ -110,6 +119,7 @@ export const es: TranslationDictionary = {
     onGoogleMaps: 'en Google Maps',
     googleReviewLabel: 'Reseña en Google',
     readMore: 'Leer más reseñas',
+    leaveReview: 'Ponnos una reseña',
     prevAria: 'Deslizar reseñas a la izquierda',
     nextAria: 'Deslizar reseñas a la derecha',
     recency: {

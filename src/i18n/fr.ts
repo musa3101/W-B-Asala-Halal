@@ -25,6 +25,15 @@ export const fr: TranslationDictionary = {
     title: 'Boucherie Halal à Palma de Majorque',
     subtitle: 'Tradition et découpe halal depuis 2018',
   },
+  ribbon: {
+    ariaLabel: 'Informations clés de la Boucherie Asalam Halal',
+    items: [
+      'À 2 minutes de Pere Garau',
+      'Viande 100% Halal certifiée',
+      'Commandes particuliers et restaurants',
+      'Ouvert tous les jours',
+    ],
+  },
   about: {
     kicker: '01 · À propos',
     tagline: 'Depuis 2018, proches de nos clients.',
@@ -110,6 +119,7 @@ export const fr: TranslationDictionary = {
     onGoogleMaps: 'sur Google Maps',
     googleReviewLabel: 'Avis Google',
     readMore: 'Lire plus d’avis',
+    leaveReview: 'Laissez-nous un avis',
     prevAria: 'Faire défiler les avis à gauche',
     nextAria: 'Faire défiler les avis à droite',
     recency: {

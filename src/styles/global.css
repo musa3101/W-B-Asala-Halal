@@ -48,6 +48,20 @@
     font-size: 16px;
   }
 
+  /* Evita el fondo amarillo chillón de Safari iOS / Chrome al autocompletar campos oscuros */
+  input.ws-input:-webkit-autofill,
+  input.ws-input:-webkit-autofill:hover,
+  input.ws-input:-webkit-autofill:focus,
+  input.ws-input:-webkit-autofill:active,
+  input.ws-input:autofill {
+    -webkit-box-shadow: 0 0 0 1000px #141110 inset !important;
+    box-shadow: 0 0 0 1000px #141110 inset !important;
+    -webkit-text-fill-color: #F6F2EC !important;
+    caret-color: #F6F2EC !important;
+    color-scheme: dark;
+    transition: background-color 99999s ease-in-out 0s;
+  }
+
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -336,5 +350,14 @@ html[lang="ar"] * {
   }
   to {
     transform: translateY(0);
+  }
+}
+
+@keyframes ws-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
   }
 }

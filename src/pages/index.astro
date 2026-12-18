@@ -8,6 +8,7 @@ import ReviewsSection from '../components/ui/ReviewsSection';
 import LocationMiniSection from '../components/LocationMiniSection.astro';
 import FaqSection from '../components/ui/FaqSection';
 import DotCount from '../components/ui/DotCount';
+import EditorialRibbon from '../components/ui/EditorialRibbon';
 import { TextRoll } from '../components/ui/text-roll';
 import { HeroStrokeTitle } from '../components/ui/stroke-draw-type';
 import { SITE } from '../data/site';
@@ -189,6 +190,9 @@ const HERO_SLIDES: HeroSlide[] = [
       </div>
     </div>
   </section>
+
+  <!-- CINTA EDITORIAL INFINITA ENTRE HERO Y SOBRE NOSOTROS -->
+  <EditorialRibbon client:idle />
 
   <!-- 01 / SOBRE NOSOTROS (transición limpia negro → crema, sin separador pegado al Hero) -->
   <AboutStory

@@ -19,12 +19,16 @@ export interface ClientReview {
 export interface ReviewsSummary {
   averageRating: string;
   googleMapsReviewsUrl: string;
+  googleMapsWriteReviewUrl: string;
 }
+
+const GOOGLE_MAPS_REVIEWS_URL =
+  'https://www.google.com/maps/place/Carniceria+boicherie+halal+%D9%85%D8%AC%D8%B2%D8%B1%D8%A9+%D8%AD%D9%84%D8%A7%D9%84+Asalam%E2%80%AD/@39.5741513,2.6627134,21z/data=!4m8!3m7!1s0x129793ac13c7e9a5:0xa6ae9d6f0fb1f11d!8m2!3d39.5741043!4d2.6626021!9m1!1b1!16s%2Fg%2F11csq9r4yw?entry=ttu';
 
 export const REVIEWS_SUMMARY: ReviewsSummary = {
   averageRating: '4,9',
-  googleMapsReviewsUrl:
-    'https://www.google.com/maps/place/Carniceria+boicherie+halal+%D9%85%D8%AC%D8%B2%D8%B1%D8%A9+%D8%AD%D9%84%D8%A7%D9%84+Asalam%E2%80%AD/@39.5741513,2.6627134,21z/data=!4m8!3m7!1s0x129793ac13c7e9a5:0xa6ae9d6f0fb1f11d!8m2!3d39.5741043!4d2.6626021!9m1!1b1!16s%2Fg%2F11csq9r4yw?entry=ttu',
+  googleMapsReviewsUrl: GOOGLE_MAPS_REVIEWS_URL,
+  googleMapsWriteReviewUrl: GOOGLE_MAPS_REVIEWS_URL,
 };
 
 export const CLIENT_REVIEWS: ClientReview[] = [
