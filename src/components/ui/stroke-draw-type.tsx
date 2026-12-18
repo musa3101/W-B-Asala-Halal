@@ -558,7 +558,7 @@ export function StrokeDrawType({
   });
 
   useEffect(() => {
-    if (!animated || !layout) return;
+    if (!animated || !autoplay || !layout) return;
     const s = sim.current;
     if (s.started) return;
     if (trigger !== 'in-view') {
@@ -580,7 +580,7 @@ export function StrokeDrawType({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [animated, layout, trigger, wake, text]);
+  }, [animated, autoplay, layout, trigger, wake, text]);
 
   useLayoutEffect(() => {
     if (!layout) return;
@@ -826,6 +826,23 @@ export interface HeroStrokeTitleProps {
   className?: string;
 }
 
+function shouldWaitForHomeIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  if ((window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone) return false;
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  if (navEntry?.type === 'back_forward') return false;
+  if (window.location.hash && window.location.hash !== '#inicio') return false;
+  if ((window.scrollY || window.pageYOffset || 0) > 40) return false;
+  try {
+    if (window.sessionStorage.getItem('asalam:intro-home') === '1') return false;
+  } catch {
+    // Modo privado estricto: esperar igualmente al evento o failsafe
+  }
+  return true;
+}
+
 export function HeroStrokeTitle({
   fallback = 'Carnicería Halal en Palma de Mallorca',
   className,
@@ -833,6 +850,39 @@ export function HeroStrokeTitle({
   const { t, locale } = useI18n();
   const fullText = t.hero.title || fallback;
   const lines = useMemo(() => splitBalancedTwoLines(fullText), [fullText]);
+  const [introReady, setIntroReady] = useState<boolean>(() => !shouldWaitForHomeIntro());
+
+  useEffect(() => {
+    if (introReady) return;
+
+    let revealTimer: number | null = null;
+    const startAfterReveal = () => {
+      if (revealTimer !== null) return;
+      revealTimer = window.setTimeout(() => {
+        setIntroReady(true);
+      }, 260);
+    };
+    const startNow = () => {
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      setIntroReady(true);
+    };
+
+    if ((window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone) {
+      startNow();
+      return;
+    }
+
+    window.addEventListener('asalam:intro-reveal', startAfterReveal, { once: true });
+    window.addEventListener('asalam:intro-done', startNow, { once: true });
+    const failsafe = window.setTimeout(startNow, 6500);
+
+    return () => {
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      window.clearTimeout(failsafe);
+      window.removeEventListener('asalam:intro-reveal', startAfterReveal);
+      window.removeEventListener('asalam:intro-done', startNow);
+    };
+  }, [introReady]);
 
   return (
     <span className={cn('flex flex-col items-center w-full gap-0.5', className)}>
@@ -843,13 +893,14 @@ export function HeroStrokeTitle({
           text={line}
           decorative
           trigger="mount"
+          autoplay={introReady}
           color="currentColor"
           fillColor="currentColor"
           accentColor="#CFA05C"
           strokeWidth={1.1}
           duration={1.15}
           stagger={0.045}
-          delay={0.12 + i * 0.42}
+          delay={0.08 + i * 0.42}
           drainOnHover={true}
           fontSize={44}
           fontWeight={500}
