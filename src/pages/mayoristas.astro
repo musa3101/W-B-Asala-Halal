@@ -4,6 +4,8 @@ import WholesaleForm from '../components/WholesaleForm';
 import HospitalityShowcase from '../components/HospitalityShowcase';
 import HospitalitySteps from '../components/HospitalitySteps';
 import DotCount from '../components/ui/DotCount';
+import HoverAnimationButton from '../components/ui/hover-animation-button';
+import { TextRoll } from '../components/ui/text-roll';
 import { SITE } from '../data/site';
 ---
 
@@ -18,12 +20,12 @@ import { SITE } from '../data/site';
   <HospitalityShowcase
     client:load
     variant="page"
-    mobileSrc="/hosteleria/fondo-movil.jpg"
-    desktopSrc="/hosteleria/fondo-tablet.jpg"
+    mobileSrc="/hosteleria/fondo-movil.webp"
+    desktopSrc="/hosteleria/fondo-tablet.webp"
   />
 
   <!-- 3 pasos en horizontal (crema cálido) -->
-  <HospitalitySteps client:visible />
+  <HospitalitySteps client:idle />
 
   <!-- Alta de restaurantes: estilo oscuro minimalista fundido con el footer -->
   <section
@@ -35,28 +37,26 @@ import { SITE } from '../data/site';
       <div class="flex flex-col gap-2.5 mb-8">
         <h2
           id="alta-title"
-          data-i18n="hospitality.formTitle"
           class="t-h2 text-paper"
         >
-          Solicita tu alta
+          <TextRoll client:visible i18nKey="hospitality.formTitle" fallback="Solicita tu alta" />
         </h2>
         <p data-i18n="hospitality.formSubtitle" class="t-body text-paper/75">
           Déjanos los datos de tu restaurante y nos pondremos en contacto contigo.
         </p>
       </div>
 
-      <WholesaleForm client:visible email={SITE.contact.email} />
+      <WholesaleForm client:idle email={SITE.contact.email} />
 
       <!-- Único botón «Volver atrás» centrado al final (44px táctil) -->
       <div class="pt-10 flex justify-center">
-        <a
+        <HoverAnimationButton
           href="/#mayoristas"
-          data-smart-back
-          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-paper/30 text-paper/90 text-xs font-semibold uppercase tracking-[0.14em] hover:border-paper hover:bg-paper hover:text-ink active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
-        >
-          <span aria-hidden="true" class="rtl:rotate-180">←</span>
-          <span data-i18n="hospitality.form.back">Volver atrás</span>
-        </a>
+          smartBack={true}
+          variant="dark"
+          i18nKey="hospitality.form.back"
+          text="Volver atrás"
+        />
       </div>
     </div>
   </section>

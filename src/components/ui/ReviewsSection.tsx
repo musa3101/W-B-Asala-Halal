@@ -7,6 +7,8 @@ import {
   type ClientReview,
 } from '../../data/reviews';
 import { useI18n } from '../../i18n';
+import { TextRoll } from './text-roll';
+import LinkButton from './link-button';
 
 /**
  * Carrusel continuo infinito en GPU (`translate3d`) — cero conflicto con el scroll nativo de Safari iOS.
@@ -53,6 +55,7 @@ function QuoteIcon({ className }: { className?: string }) {
 function StarsRow({ rating }: { rating: number }) {
   return (
     <div
+      role="img"
       className="flex items-center gap-0.5"
       aria-label={`${rating} de 5 estrellas`}
     >
@@ -362,7 +365,7 @@ export default function ReviewsSection({
               id="resenas-title"
               className="t-h2 text-[#161211]"
             >
-              {t.reviews.title}
+              <TextRoll>{t.reviews.title}</TextRoll>
             </h2>
             <div className="flex items-center gap-2 pt-0.5 text-sm text-[#5C544E]">
               <StarsRow rating={5} />
@@ -377,7 +380,7 @@ export default function ReviewsSection({
               type="button"
               onClick={() => nudgeBy(-1)}
               aria-label={t.reviews.prevAria}
-              className="size-11 rounded-full border border-[#161211]/20 bg-[#F6F2EC] text-[#161211] flex items-center justify-center hover:border-[#6D0E18] hover:text-[#6D0E18] transition-colors cursor-pointer touch-manipulation"
+              className="size-11 rounded-full border border-[#161211]/20 bg-[#F6F2EC] text-[#161211] flex items-center justify-center hover:border-[#6D0E18] hover:text-[#6D0E18] active:scale-95 transition-[border-color,color,transform] cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D0E18]"
             >
               <ChevronLeft className="size-4" />
             </button>
@@ -385,7 +388,7 @@ export default function ReviewsSection({
               type="button"
               onClick={() => nudgeBy(1)}
               aria-label={t.reviews.nextAria}
-              className="size-11 rounded-full border border-[#161211]/20 bg-[#F6F2EC] text-[#161211] flex items-center justify-center hover:border-[#6D0E18] hover:text-[#6D0E18] transition-colors cursor-pointer touch-manipulation"
+              className="size-11 rounded-full border border-[#161211]/20 bg-[#F6F2EC] text-[#161211] flex items-center justify-center hover:border-[#6D0E18] hover:text-[#6D0E18] active:scale-95 transition-[border-color,color,transform] cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D0E18]"
             >
               <ChevronRight className="size-4" />
             </button>
@@ -435,17 +438,17 @@ export default function ReviewsSection({
         </div>
       </div>
 
-      {/* Botón compacto «Leer más reseñas» */}
+      {/* Botón secundario animado «Leer más reseñas» */}
       <div className="site-rail mt-6 sm:mt-8 flex justify-center">
-        <a
+        <LinkButton
           href={googleMapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-fit items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-lg border border-[#161211] bg-[#F6F2EC] text-[#161211] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#161211] hover:text-[#F6F2EC] active:scale-[0.98] transition-[background-color,color,transform] duration-200 touch-manipulation"
-        >
-          <span>{t.reviews.readMore}</span>
-          <ArrowUpRight className="size-3.5 shrink-0" />
-        </a>
+          linkProps={{ target: '_blank', rel: 'noopener noreferrer' }}
+          btnText={t.reviews.readMore}
+          mobileText={t.reviews.readMore}
+          textColor="#161211"
+          hoverColor="#6D0E18"
+          clickedColor="#6D0E18"
+        />
       </div>
     </section>
   );

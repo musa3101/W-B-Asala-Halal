@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useI18n } from '../i18n';
+import { TextRoll } from './ui/text-roll';
 
 interface Props {
   tagline: string;
@@ -75,15 +76,9 @@ export default function AboutStory({ imageSrc, imageAlt }: Props) {
       <div className="site-rail pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
         {/* Texto arriba en móvil / izquierda en tablet y ordenador */}
         <div className="md:col-span-7 flex flex-col gap-3.5 sm:gap-4">
-          <motion.h2
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14, filter: 'blur(6px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.45, ease: EASE }}
-            className="t-h2 text-ink"
-          >
-            {t.nav.about}
-          </motion.h2>
+          <h2 className="t-h2 text-ink">
+            <TextRoll>{t.nav.about}</TextRoll>
+          </h2>
 
           <p className="t-lead font-medium text-burgundy">
             {t.about.tagline}

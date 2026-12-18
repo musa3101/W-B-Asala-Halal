@@ -1,7 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { useI18n } from '../../i18n';
+import { TextRoll } from './text-roll';
+
+const FAQ_SLIDES = [
+  {
+    src: '/faq/faq-01.webp',
+    alt: 'Despiece artístico de ternera halal sobre fondo oscuro',
+    width: 736,
+    height: 1308,
+  },
+  {
+    src: '/faq/faq-02.webp',
+    alt: 'Cortes seleccionados de ternera halal sobre papel artesanal crema',
+    width: 658,
+    height: 778,
+  },
+] as const;
 
 interface FaqItem {
   question: string;
@@ -34,6 +51,16 @@ const FAQS: FaqItem[] = [
 export default function FaqSection() {
   const { t } = useI18n();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const id = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % FAQ_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [prefersReducedMotion]);
 
   return (
     <section
@@ -42,25 +69,35 @@ export default function FaqSection() {
       className="bg-[#141110] text-paper py-14 sm:py-18 md:py-22 border-t border-white/10"
     >
       <div className="site-rail grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-        {/* Foto real de la carnicería (items-start evita que salte al abrir acordeones) */}
-        <div className="lg:col-span-5">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d0b0a] shadow-[0_24px_60px_rgba(0,0,0,0.45)] aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5]">
-            <img
-              src="/hero/hero-02.webp"
-              alt="Carnicería Asalam Halal"
-              width={800}
-              height={1000}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover"
-            />
+        {/* Fotos editoriales con crossfade suave cada 5s (más compacto en móvil; items-start evita saltos al abrir acordeones) */}
+        <div className="lg:col-span-5 w-full">
+          <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[460px] lg:max-w-none overflow-hidden rounded-2xl border border-white/10 bg-[#0d0b0a] shadow-[0_24px_60px_rgba(0,0,0,0.45)] aspect-[16/10] lg:aspect-[4/5]">
+            {FAQ_SLIDES.map((slide, idx) => {
+              const isActive = prefersReducedMotion ? idx === 0 : idx === activeSlide;
+              return (
+                <img
+                  key={slide.src}
+                  src={slide.src}
+                  alt={slide.alt}
+                  width={slide.width}
+                  height={slide.height}
+                  loading="lazy"
+                  decoding="async"
+                  aria-hidden={!isActive}
+                  className={cn(
+                    'absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out motion-reduce:transition-none',
+                    isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none',
+                  )}
+                />
+              );
+            })}
           </div>
         </div>
 
         {/* Columna de cabecera + acordeón limpio */}
         <div className="lg:col-span-7 flex flex-col">
           <h2 className="t-h2 text-paper">
-            {t.faq.kicker}
+            <TextRoll>{t.faq.kicker}</TextRoll>
           </h2>
           <p className="t-lead font-medium text-gold-light mt-1.5">
             {t.faq.title}

@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { SITE } from '../data/site';
+import HoverAnimationButton from '../components/ui/hover-animation-button';
+import { TextRoll } from '../components/ui/text-roll';
 ---
 
 <Layout
@@ -14,7 +16,7 @@ import { SITE } from '../data/site';
           Información legal
         </span>
         <h1 class="t-h1 text-ink">
-          Aviso Legal
+          <TextRoll client:load inView={false} fallback="Aviso Legal" />
         </h1>
       </header>
 
@@ -30,7 +32,7 @@ import { SITE } from '../data/site';
             <li><span class="text-ink-muted">Titular ({SITE.legalProvisional.legalForm}):</span> <strong class="font-medium text-ink">{SITE.legalProvisional.holderName}</strong></li>
             <li><span class="text-ink-muted">NIF / DNI:</span> <strong class="font-medium text-ink">{SITE.legalProvisional.taxId}</strong></li>
             <li><span class="text-ink-muted">Domicilio:</span> <strong class="font-medium text-ink">{SITE.legalProvisional.city}</strong></li>
-            <li><span class="text-ink-muted">Teléfono:</span> <a href={SITE.contact.phoneHref} class="font-medium text-burgundy hover:underline">{SITE.contact.phoneDisplay}</a></li>
+            <li><span class="text-ink-muted">Teléfono:</span> <a href={SITE.contact.provisionalPhoneHref} class="font-medium text-burgundy hover:underline">{SITE.contact.provisionalPhoneDisplay}</a></li>
             <li class="sm:col-span-2"><span class="text-ink-muted">Correo:</span> <a href={`mailto:${SITE.legalProvisional.email}`} class="font-medium text-burgundy hover:underline">{SITE.legalProvisional.email}</a></li>
           </ul>
         </section>
@@ -49,7 +51,7 @@ import { SITE } from '../data/site';
             3. Propiedad intelectual
           </h2>
           <p>
-            Los textos, fotografías, diseño y signos distintivos de <strong>{SITE.brandName}</strong> pertenecen a su titular. No está permitida su reproducción o uso comercial sin autorización previa.
+            © {new Date().getFullYear()} <strong>{SITE.brandFullName}</strong>. Todos los derechos reservados. Los textos, fotografías, diseño y signos distintivos de <strong>{SITE.brandName}</strong> pertenecen a su titular. No está permitida su reproducción o uso comercial sin autorización previa.
           </p>
         </section>
 
@@ -65,14 +67,13 @@ import { SITE } from '../data/site';
 
       <!-- Minibotón centrado al final (44px táctil): vuelve al footer conservando la memoria -->
       <div class="pt-4 flex justify-center">
-        <a
+        <HoverAnimationButton
           href="/"
-          data-smart-back
-          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Volver atrás</span>
-        </a>
+          smartBack={true}
+          variant="light"
+          i18nKey="hospitality.form.back"
+          text="Volver atrás"
+        />
       </div>
     </div>
   </article>

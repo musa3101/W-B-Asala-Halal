@@ -8,6 +8,8 @@ import ReviewsSection from '../components/ui/ReviewsSection';
 import LocationMiniSection from '../components/LocationMiniSection.astro';
 import FaqSection from '../components/ui/FaqSection';
 import DotCount from '../components/ui/DotCount';
+import { TextRoll } from '../components/ui/text-roll';
+import { HeroStrokeTitle } from '../components/ui/stroke-draw-type';
 import { SITE } from '../data/site';
 import { FEATURED_MEATS } from '../data/catalog';
 
@@ -168,13 +170,16 @@ const HERO_SLIDES: HeroSlide[] = [
       aria-hidden="true"
     ></div>
 
-    <!-- Contenido único del Hero: Título H1 dominante + Subtítulo en Fraunces Italic sincronizados con el fondo -->
-    <div class="relative z-20 w-full site-rail pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pb-12 flex flex-col items-center text-center">
-      <div id="hero-copy" class="hero-copy max-w-3xl flex flex-col items-center gap-2.5">
-        <h1 class="hero-title t-h1" data-i18n="hero.title">
-          Carnicería Halal en Palma de Mallorca
+    <!-- Contenido único del Hero: Firma editorial compacta al pie para priorizar las fotos -->
+    <div class="relative z-20 w-full site-rail pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-8 flex flex-col items-center text-center">
+      <div id="hero-copy" class="hero-copy max-w-xl w-full flex flex-col items-center gap-1.5">
+        <h1 class="hero-title t-h1 w-full">
+          <HeroStrokeTitle
+            client:load
+            fallback="Carnicería Halal en Palma de Mallorca"
+          />
         </h1>
-        <p class="hero-subtitle font-serif italic text-base sm:text-lg font-normal tracking-[0.01em] leading-snug" data-i18n="hero.subtitle">
+        <p class="hero-subtitle font-serif italic text-sm sm:text-base font-normal tracking-[0.015em] leading-snug" data-i18n="hero.subtitle">
           Tradición y corte halal desde 2018
         </p>
       </div>
@@ -193,28 +198,28 @@ const HERO_SLIDES: HeroSlide[] = [
   <SectionDivider />
 
   <!-- 02 / NUESTROS PRODUCTOS (Carrusel orbital GSAP + botón a /catalogo) -->
-  <MeatOrbitCarousel client:visible items={FEATURED_MEATS} />
+  <MeatOrbitCarousel client:idle items={FEATURED_MEATS} />
 
   <!-- Separador Marruecos simétrico 50/50 entre Nuestros productos y Hostelería -->
   <SectionDivider />
 
   <!-- 03 / HOSTELERÍA Y RESTAURANTES (título arriba + foto alargada móvil) -->
   <HospitalityShowcase
-    client:visible
+    client:idle
     variant="teaser"
-    mobileSrc="/hosteleria/fondo-movil.jpg"
-    desktopSrc="/hosteleria/fondo-tablet.jpg"
+    mobileSrc="/hosteleria/fondo-movil.webp"
+    desktopSrc="/hosteleria/fondo-tablet.webp"
   />
 
   <!-- 04 / RESEÑAS DE CLIENTES (fondo crema cálido, transición natural desde foto oscura) -->
-  <ReviewsSection client:visible />
+  <ReviewsSection client:idle />
 
   <!-- 05 / CONTACTO DIRECTO (transición limpia crema cálido → crema claro) -->
   <section id="contacto" class="bg-paper pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
     <div class="site-rail grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       <div class="lg:col-span-5 flex flex-col gap-2">
-        <h2 class="t-h2 text-ink" data-i18n="nav.contact">
-          Contacto
+        <h2 class="t-h2 text-ink">
+          <TextRoll client:visible i18nKey="nav.contact" fallback="Contacto" />
         </h2>
         <p class="t-lead font-medium text-burgundy">
           <span data-i18n="contact.titlePrefix">Habla con</span>{' '}
@@ -271,7 +276,7 @@ const HERO_SLIDES: HeroSlide[] = [
   <LocationMiniSection />
 
   <!-- PREGUNTAS FRECUENTES (21st.dev adaptado a Asalam Halal) -->
-  <FaqSection client:visible />
+  <FaqSection client:idle />
 
   <style is:global>
     /* Crossfade cinematográfico con solape real:
@@ -324,17 +329,19 @@ const HERO_SLIDES: HeroSlide[] = [
 
     /* Adaptación cromática suave del título y subtítulo entre fotos oscuras y láminas pergamino */
     .hero-title {
-      color: #ffffff;
-      transition: color 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+      color: rgba(246, 242, 236, 0.90);
+      filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.42));
+      transition: color 1200ms cubic-bezier(0.4, 0, 0.2, 1), filter 1200ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .hero-subtitle {
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(246, 242, 236, 0.78);
       transition: color 1200ms cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     #inicio[data-hero-theme='light'] .hero-title {
-      color: #161211;
+      color: rgba(22, 18, 17, 0.88);
+      filter: none;
     }
 
     #inicio[data-hero-theme='light'] .hero-subtitle {

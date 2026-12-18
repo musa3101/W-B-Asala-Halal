@@ -4,6 +4,8 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MeatItem } from '../../data/catalog';
 import { cn } from '../../lib/utils';
 import { useI18n } from '../../i18n';
+import ShimmerButton from './shimmer-button';
+import { TextRoll } from './text-roll';
 
 interface Props {
   items: MeatItem[];
@@ -216,7 +218,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
           <div className="flex items-end justify-between gap-4">
             <div className="flex flex-col gap-1.5">
               <h2 className="t-h2 text-ink">
-                {t.nav.products}
+                <TextRoll>{t.nav.products}</TextRoll>
               </h2>
               <p className="t-lead font-medium text-burgundy">
                 {t.products.titlePrefix} {t.products.titleAccent}
@@ -238,12 +240,12 @@ export default function MeatOrbitCarousel({ items }: Props) {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label={t.products.prevCut}
-                className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation"
+                className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
               >
                 <ChevronLeft className="size-5" />
               </button>
 
-              <div className="relative size-[min(62vw,244px)] sm:size-[276px] md:size-[232px] lg:size-[328px] shrink-0 cursor-grab active:cursor-grabbing">
+              <div className="relative size-[min(52vw,236px)] sm:size-[276px] md:size-[232px] lg:size-[328px] shrink-0 cursor-grab active:cursor-grabbing">
               {items.map((item, i) => (
                 <div
                   key={item.id}
@@ -255,6 +257,8 @@ export default function MeatOrbitCarousel({ items }: Props) {
                   <div className="w-full h-full rounded-full overflow-hidden shadow-[0_22px_50px_rgba(22,18,17,0.18)] bg-ink">
                     <img
                       src={item.image}
+                      srcSet={`${item.image.replace(/\.webp$/, '-450w.webp')} 450w, ${item.image} 900w`}
+                      sizes="(max-width: 640px) 240px, (max-width: 1024px) 276px, 328px"
                       alt={`${item.title} ${item.subtitle}`}
                       width="320"
                       height="320"
@@ -272,7 +276,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
               type="button"
               onClick={() => step(1)}
               aria-label={t.products.nextCut}
-              className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation"
+              className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
             >
               <ChevronRight className="size-5" />
             </button>
@@ -320,7 +324,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
                     aria-selected={active}
                     aria-label={item.subtitle}
                     onClick={() => go(i)}
-                    className="py-2 px-0.5 cursor-pointer"
+                    className="min-h-[44px] min-w-[28px] py-2 px-1.5 cursor-pointer flex items-center justify-center touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy rounded-full"
                   >
                     <span
                       className={cn(
@@ -351,37 +355,40 @@ export default function MeatOrbitCarousel({ items }: Props) {
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-5 shrink-0">
-            {/* Stack minimalista de 4 cortes reales + +15 */}
-            <div className="flex items-center -space-x-2.5" dir="ltr" aria-hidden="true">
-              {items.slice(0, 4).map((item) => (
+            {/* 3 redonditos limpios y juntitos en móvil (2 cortes + +17); 4 cortes + +15 en sm+, con borde blanco sutil */}
+            <div className="flex items-center gap-2" dir="ltr" aria-hidden="true">
+              {items.slice(0, 4).map((item, idx) => (
                 <div
                   key={item.id}
-                  className="size-11 sm:size-12 rounded-full overflow-hidden ring-2 ring-[#141110] bg-ink"
+                  className={cn(
+                    'size-9 sm:size-11 rounded-full overflow-hidden border border-paper/25 bg-[#0d0b0a] shadow-[0_4px_12px_rgba(0,0,0,0.35)]',
+                    idx >= 2 && 'hidden sm:block',
+                  )}
                 >
                   <img
-                    src={item.image}
+                    src={item.image.replace(/\.webp$/, '-450w.webp')}
                     alt=""
-                    width="48"
-                    height="48"
+                    width="44"
+                    height="44"
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover scale-105"
                   />
                 </div>
               ))}
-              <div className="size-11 sm:size-12 rounded-full ring-2 ring-[#141110] bg-burgundy text-paper text-xs font-semibold flex items-center justify-center tabular-nums">
-                +15
+              <div className="size-9 sm:size-11 rounded-full border border-paper/25 bg-burgundy text-paper text-[11px] sm:text-xs font-semibold flex items-center justify-center tabular-nums shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
+                <span className="sm:hidden">+17</span>
+                <span className="hidden sm:inline">+15</span>
               </div>
             </div>
 
             {/* Botón Ver catálogo completo (misma pestaña para conservar historial y memoria) */}
-            <a
+            <ShimmerButton
               href="/catalogo"
-              className="inline-flex items-center justify-center gap-3 px-7 py-3.5 min-h-[48px] bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy hover:text-paper active:scale-[0.97] transition-[background-color,color,transform] duration-200"
-            >
-              <span>{t.products.catalogCta}</span>
-              <ArrowRight className="size-4 rtl:rotate-180" />
-            </a>
+              variant="dark"
+              text={t.products.catalogCta}
+              icon={<ArrowRight className="size-4 rtl:rotate-180" />}
+            />
           </div>
         </div>
       </div>

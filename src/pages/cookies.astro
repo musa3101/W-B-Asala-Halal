@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { SITE } from '../data/site';
+import HoverAnimationButton from '../components/ui/hover-animation-button';
+import { TextRoll } from '../components/ui/text-roll';
 ---
 
 <Layout
@@ -14,7 +16,7 @@ import { SITE } from '../data/site';
           Información legal
         </span>
         <h1 class="t-h1 text-ink">
-          Política de Cookies
+          <TextRoll client:load inView={false} fallback="Política de Cookies" />
         </h1>
       </header>
 
@@ -52,14 +54,13 @@ import { SITE } from '../data/site';
 
       <!-- Minibotón centrado al final (44px táctil): vuelve al footer conservando la memoria -->
       <div class="pt-4 flex justify-center">
-        <a
+        <HoverAnimationButton
           href="/"
-          data-smart-back
-          class="inline-flex w-fit items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full border border-ink/25 bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-200 touch-manipulation"
-        >
-          <span aria-hidden="true">←</span>
-          <span>Volver atrás</span>
-        </a>
+          smartBack={true}
+          variant="light"
+          i18nKey="hospitality.form.back"
+          text="Volver atrás"
+        />
       </div>
     </div>
   </article>
