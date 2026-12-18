@@ -72,8 +72,19 @@ function stops() {
   return out;
 }
 
+type AsalamIntroWindow = Window & {
+  __asalamIntroDone?: boolean;
+  __asalamHomeIntroState?: 'pending' | 'playing' | 'revealing' | 'done';
+};
+
 function shouldPlayLoading(variant: 'home' | 'subpage', sessionKey?: string): boolean {
   if (typeof window === 'undefined') return false;
+
+  if (variant === 'home') {
+    const preset = (window as AsalamIntroWindow).__asalamHomeIntroState;
+    if (preset === 'pending') return true;
+    if (preset === 'done') return false;
+  }
 
   // Nunca mostrar al volver atrás (back_forward) para respetar la memoria de navegación
   const navEntry = performance.getEntriesByType?.('navigation')?.[0] as
@@ -143,12 +154,20 @@ export function DotCount({
   }, [progress, onDone, onReveal]);
 
   useEffect(() => {
+    const isHome = variant === 'home';
+    const win = window as AsalamIntroWindow;
     if (gone) {
-      (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = true;
-      window.dispatchEvent(new CustomEvent('asalam:intro-done'));
+      if (isHome) {
+        win.__asalamHomeIntroState = 'done';
+        win.__asalamIntroDone = true;
+        window.dispatchEvent(new CustomEvent('asalam:intro-done'));
+      }
       return;
     }
-    (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = false;
+    if (isHome) {
+      win.__asalamHomeIntroState = 'playing';
+      win.__asalamIntroDone = false;
+    }
     if (sessionKey) {
       try {
         window.sessionStorage.setItem(sessionKey, '1');
@@ -481,7 +500,10 @@ export function DotCount({
         setRevealing(true);
         el.style.background = 'transparent';
         opening.current?.();
-        window.dispatchEvent(new CustomEvent('asalam:intro-reveal'));
+        if (isHome) {
+          win.__asalamHomeIntroState = 'revealing';
+          window.dispatchEvent(new CustomEvent('asalam:intro-reveal'));
+        }
         if (reduced) {
           el.style.transition = 'opacity 0.4s ease';
           el.style.opacity = '0';
@@ -489,8 +511,11 @@ export function DotCount({
       } else if (phase === 'reveal' && now - phaseAt > (reduced ? 450 : revealMs + 50)) {
         restoreBody();
         setGone(true);
-        (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = true;
-        window.dispatchEvent(new CustomEvent('asalam:intro-done'));
+        if (isHome) {
+          win.__asalamHomeIntroState = 'done';
+          win.__asalamIntroDone = true;
+          window.dispatchEvent(new CustomEvent('asalam:intro-done'));
+        }
         done.current?.();
         return;
       }
@@ -524,7 +549,7 @@ export function DotCount({
       ro.disconnect();
       restoreBody();
     };
-  }, [gone, sessionKey, resolvedMark, effectiveDuration, color, ground, weight, moveSec, sweepSec, revealMs, markHoldMs, countHoldMs, isFast]);
+  }, [gone, variant, sessionKey, resolvedMark, effectiveDuration, color, ground, weight, moveSec, sweepSec, revealMs, markHoldMs, countHoldMs, isFast]);
 
   if (gone) return null;
 
