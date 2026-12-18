@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import { AlertCircle, Check, ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useI18n } from '../i18n';
+import ShimmerButton from './ui/shimmer-button';
+import LinkButton from './ui/link-button';
 
 interface Props {
   email: string;
@@ -16,9 +18,63 @@ const MALLORCA_ZONES = [
   { label: 'Otra zona de Mallorca', value: 'Otra zona de Mallorca' },
 ] as const;
 
+const FAKE_WORDS = new Set([
+  'test', 'testing', 'prueba', 'asdf', 'asdfg', 'qwerty', 'qwert',
+  'zxcv', 'fake', 'falso', 'aaaa', 'bbbb', 'xxxx', 'abcd', 'abcde',
+  'nombre', 'name', 'none', 'null', 'na', 'n/a', 'hola', 'pepito',
+]);
+
+function isLikelyFakeText(value: string, minLetters = 2): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length < minLetters) return true;
+  const letters = trimmed.match(/\p{L}/gu) ?? [];
+  if (letters.length < minLetters) return true;
+  // Detecta 4+ caracteres iguales seguidos (ej. "aaaaa", "11111")
+  if (/(.)\1{3,}/u.test(trimmed)) return true;
+  const normalized = trimmed.toLowerCase().replace(/\s+/g, '');
+  if (FAKE_WORDS.has(normalized)) return true;
+  return false;
+}
+
+function isValidEmailOptional(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+}
+
+function isValidPhone(value: string): boolean {
+  const cleaned = value.trim().replace(/[\s().-]+/g, '');
+  if (!cleaned) return false;
+
+  // Extraer solo dígitos para detectar secuencias falsas
+  const digits = cleaned.replace(/^\+/, '').replace(/^00/, '');
+  if (!/^\d+$/.test(digits)) return false;
+
+  // Rechazar todos los dígitos iguales (ej. 666666666, 000000000) o secuencias obvias
+  if (/^(\d)\1+$/.test(digits)) return false;
+  if (/^(012345678|123456789|987654321|12345678|87654321)$/.test(digits.slice(-9))) return false;
+
+  // España: 9 dígitos empezando por 6, 7, 8 o 9 (con o sin prefijo +34 / 0034)
+  if (/^((\+|00)?34)?[6789]\d{8}$/.test(cleaned)) return true;
+
+  // Internacional: obligatorio prefijo + o 00 y entre 8 y 15 dígitos en total
+  if (/^(\+|00)[1-9]\d{7,14}$/.test(cleaned)) return true;
+
+  return false;
+}
+
+function isValidAddress(value: string): boolean {
+  const trimmed = value.trim();
+  if (trimmed.length < 5) return false;
+  return !isLikelyFakeText(trimmed, 3);
+}
+
+const COOLDOWN_KEY = 'asalam:ws-last-sent';
+const COOLDOWN_MS = 60_000;
+
 /**
  * Formulario de alta para restaurantes (estilo InputForm oscuro 21st.dev).
- * Inputs y select a 16px (text-base) para evitar el auto-zoom en Safari iOS.
+ * Incluye validación inteligente, consentimiento RGPD y protección anti-bot silenciosa sin CAPTCHA.
  */
 export default function WholesaleForm({ email }: Props) {
   const { t } = useI18n();
@@ -30,13 +86,18 @@ export default function WholesaleForm({ email }: Props) {
   const [zone, setZone] = useState<string>(MALLORCA_ZONES[0].value);
   const [restaurant, setRestaurant] = useState('');
   const [address, setAddress] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [honey, setHoney] = useState('');
   const [touched, setTouched] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error' | 'cooldown'>('idle');
+  const mountTimeRef = useRef<number>(Date.now());
 
-  const nameInvalid = touched && !name.trim();
-  const phoneInvalid = touched && !phone.trim();
-  const restaurantInvalid = touched && !restaurant.trim();
-  const addressInvalid = touched && !address.trim();
+  const nameInvalid = touched && isLikelyFakeText(name, 2);
+  const emailInvalid = touched && !isValidEmailOptional(contactEmail);
+  const phoneInvalid = touched && !isValidPhone(phone);
+  const restaurantInvalid = touched && isLikelyFakeText(restaurant, 2);
+  const addressInvalid = touched && !isValidAddress(address);
+  const consentInvalid = touched && !consent;
 
   const buildMessage = () => {
     const subject = `${f.mailSubjectPrefix} — ${restaurant.trim()}`;
@@ -54,18 +115,99 @@ export default function WholesaleForm({ email }: Props) {
     return { subject, body: bodyLines.join('\n') };
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting') return;
     setTouched(true);
 
-    if (!name.trim() || !phone.trim() || !restaurant.trim() || !address.trim()) {
+    if (isLikelyFakeText(name, 2)) {
+      document.getElementById('ws-name')?.focus();
+      return;
+    }
+    if (!isValidEmailOptional(contactEmail)) {
+      document.getElementById('ws-email')?.focus();
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      document.getElementById('ws-phone')?.focus();
+      return;
+    }
+    if (isLikelyFakeText(restaurant, 2)) {
+      document.getElementById('ws-restaurant')?.focus();
+      return;
+    }
+    if (!isValidAddress(address)) {
+      document.getElementById('ws-address')?.focus();
+      return;
+    }
+    if (!consent) {
+      document.getElementById('ws-consent')?.focus();
       return;
     }
 
-    const { subject, body } = buildMessage();
-    const mailtoUrl = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailtoUrl;
-    setSubmitted(true);
+    // Protección anti-bot silenciosa sin CAPTCHA: honeypot + tiempo mínimo humano (2.5s)
+    if (honey.trim() || Date.now() - mountTimeRef.current < 2500) {
+      setStatus('sent');
+      return;
+    }
+
+    // Límite de envíos repetidos (cooldown 60s)
+    try {
+      const lastSent = Number(window.sessionStorage.getItem(COOLDOWN_KEY) || '0');
+      if (lastSent && Date.now() - lastSent < COOLDOWN_MS) {
+        setStatus('cooldown');
+        return;
+      }
+    } catch {
+      // Ignorar en modo privado estricto
+    }
+
+    setStatus('submitting');
+    const { subject } = buildMessage();
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          _template: 'table',
+          _captcha: 'false',
+          ...(contactEmail.trim() ? { _replyto: contactEmail.trim() } : {}),
+          Nombre: name.trim(),
+          Email: contactEmail.trim() || 'No indicado',
+          Teléfono: phone.trim(),
+          Restaurante: restaurant.trim(),
+          Zona: zone,
+          Dirección: address.trim(),
+          Consentimiento_RGPD: 'Aceptado',
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      try {
+        window.sessionStorage.setItem(COOLDOWN_KEY, String(Date.now()));
+      } catch {
+        // Ignorar
+      }
+
+      setStatus('sent');
+      setTouched(false);
+      setName('');
+      setContactEmail('');
+      setPhone('');
+      setRestaurant('');
+      setAddress('');
+      setConsent(false);
+    } catch {
+      setStatus('error');
+    }
   };
 
   const gmailWebUrl = () => {
@@ -85,6 +227,17 @@ export default function WholesaleForm({ email }: Props) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-5">
+      {/* Honeypot invisible anti-spam */}
+      <input
+        type="text"
+        name="_honey"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honey}
+        onChange={(e) => setHoney(e.target.value)}
+        className="hidden"
+      />
       {/* Nombre */}
       <div className="flex flex-col gap-2">
         <label htmlFor="ws-name" className={labelClass}>
@@ -96,13 +249,14 @@ export default function WholesaleForm({ email }: Props) {
           autoComplete="name"
           required
           aria-invalid={nameInvalid || undefined}
+          aria-describedby={nameInvalid ? 'ws-name-error' : undefined}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={f.namePlaceholder}
           className={inputClass(nameInvalid)}
         />
         {nameInvalid && (
-          <p className="text-xs text-gold-light">{f.nameError}</p>
+          <p id="ws-name-error" className="text-xs text-gold-light">{f.nameError}</p>
         )}
       </div>
 
@@ -116,14 +270,20 @@ export default function WholesaleForm({ email }: Props) {
           type="email"
           dir="ltr"
           autoComplete="email"
+          aria-invalid={emailInvalid || undefined}
+          aria-describedby={emailInvalid ? 'ws-email-error' : undefined}
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
           placeholder={f.emailPlaceholder}
-          className={inputClass(false)}
+          className={inputClass(emailInvalid)}
         />
-        <p className="text-xs text-paper/50">
-          {f.emailPrivacy}
-        </p>
+        {emailInvalid ? (
+          <p id="ws-email-error" className="text-xs text-gold-light">{f.emailError}</p>
+        ) : (
+          <p className="text-xs text-paper/50">
+            {f.emailPrivacy}
+          </p>
+        )}
       </div>
 
       {/* Teléfono + Zona (1 col móvil, 2 cols tablet/desktop) */}
@@ -140,13 +300,14 @@ export default function WholesaleForm({ email }: Props) {
             autoComplete="tel"
             required
             aria-invalid={phoneInvalid || undefined}
+            aria-describedby={phoneInvalid ? 'ws-phone-error' : undefined}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder={f.phonePlaceholder}
             className={inputClass(phoneInvalid)}
           />
           {phoneInvalid && (
-            <p className="text-xs text-gold-light">{f.phoneError}</p>
+            <p id="ws-phone-error" className="text-xs text-gold-light">{f.phoneError}</p>
           )}
         </div>
 
@@ -186,13 +347,14 @@ export default function WholesaleForm({ email }: Props) {
           autoComplete="organization"
           required
           aria-invalid={restaurantInvalid || undefined}
+          aria-describedby={restaurantInvalid ? 'ws-restaurant-error' : undefined}
           value={restaurant}
           onChange={(e) => setRestaurant(e.target.value)}
           placeholder={f.restaurantPlaceholder}
           className={inputClass(restaurantInvalid)}
         />
         {restaurantInvalid && (
-          <p className="text-xs text-gold-light">{f.restaurantError}</p>
+          <p id="ws-restaurant-error" className="text-xs text-gold-light">{f.restaurantError}</p>
         )}
       </div>
 
@@ -207,44 +369,106 @@ export default function WholesaleForm({ email }: Props) {
           autoComplete="street-address"
           required
           aria-invalid={addressInvalid || undefined}
+          aria-describedby={addressInvalid ? 'ws-address-error' : undefined}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           placeholder={f.addressPlaceholder}
           className={inputClass(addressInvalid)}
         />
         {addressInvalid && (
-          <p className="text-xs text-gold-light">{f.addressError}</p>
+          <p id="ws-address-error" className="text-xs text-gold-light">{f.addressError}</p>
         )}
+      </div>
+
+      {/* Consentimiento RGPD obligatorio + primera capa informativa */}
+      <div className="flex flex-col gap-2 pt-1">
+        <label
+          htmlFor="ws-consent"
+          className="flex items-start gap-3 min-h-[44px] py-1 cursor-pointer select-none touch-manipulation"
+        >
+          <input
+            id="ws-consent"
+            type="checkbox"
+            required
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            aria-invalid={consentInvalid || undefined}
+            aria-describedby={consentInvalid ? 'ws-consent-error' : undefined}
+            className="mt-0.5 size-5 shrink-0 rounded border border-white/30 bg-transparent accent-[#B91C2C] cursor-pointer"
+          />
+          <span className="text-xs sm:text-sm text-paper/85 leading-snug">
+            {f.consentPrefix}{' '}
+            <a
+              href="/privacidad"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold-light underline underline-offset-4 hover:text-paper transition-colors"
+            >
+              {f.consentLink}
+            </a>
+            .
+          </span>
+        </label>
+        {consentInvalid && (
+          <p id="ws-consent-error" className="text-xs text-gold-light">
+            {f.consentError}
+          </p>
+        )}
+        <p className="text-[11px] leading-relaxed text-paper/45">
+          {f.consentInfo}
+        </p>
       </div>
 
       {/* Botón único limpio */}
       <div className="pt-2 flex flex-col items-center sm:items-start">
-        <button
+        <ShimmerButton
           type="submit"
-          className="w-full sm:w-auto inline-flex items-center justify-center min-h-[46px] px-7 rounded-lg bg-burgundy text-white text-sm font-medium hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform] cursor-pointer touch-manipulation"
-        >
-          {f.submit}
-        </button>
+          variant="burgundy"
+          text={status === 'submitting' ? f.sending : f.submit}
+          className={cn('w-full sm:w-auto', status === 'submitting' && 'opacity-65 pointer-events-none')}
+        />
       </div>
 
-      {submitted && (
+      {status === 'cooldown' && (
+        <div
+          role="alert"
+          className="rounded-lg bg-white/[0.06] border border-gold/30 px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-paper/85"
+        >
+          <AlertCircle className="size-4 text-gold-light shrink-0" aria-hidden="true" />
+          <span>{f.cooldownError}</span>
+        </div>
+      )}
+
+      {status === 'sent' && (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-white/[0.06] border border-white/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-paper/85"
+          className="rounded-lg bg-white/[0.06] border border-white/15 px-4 py-3.5 flex items-center gap-2.5 text-xs sm:text-sm text-paper/90"
+        >
+          <Check className="size-4 text-gold-light shrink-0" aria-hidden="true" />
+          <span>{f.sentStatus}</span>
+        </div>
+      )}
+
+      {status === 'error' && (
+        <div
+          role="alert"
+          className="rounded-lg bg-burgundy/15 border border-burgundy/40 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm text-paper/90"
         >
           <div className="flex items-center gap-2">
-            <Check className="size-4 text-gold-light shrink-0" />
-            <span>{f.sentStatus}</span>
+            <AlertCircle className="size-4 text-gold-light shrink-0" aria-hidden="true" />
+            <span>{f.errorStatus}</span>
           </div>
-          <a
+          <LinkButton
             href={gmailWebUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-medium text-gold-light underline underline-offset-4 hover:text-paper shrink-0"
-          >
-            {f.openGmailWeb}
-          </a>
+            linkProps={{ target: '_blank', rel: 'noopener noreferrer' }}
+            btnText={f.openGmailWeb}
+            mobileText={f.openGmailWeb}
+            textColor="#CFA05C"
+            hoverColor="#F6F2EC"
+            clickedColor="#F6F2EC"
+            className="text-xs sm:text-sm py-1 shrink-0"
+          />
         </div>
       )}
     </form>

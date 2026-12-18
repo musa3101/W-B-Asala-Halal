@@ -9,6 +9,9 @@ import { cn } from '../../lib/utils';
 import { lockScroll, unlockScroll } from '../../lib/scrollLock';
 import { goBackOr } from '../../lib/navMemory';
 import { useI18n } from '../../i18n';
+import ShimmerButton from './shimmer-button';
+import HoverAnimationButton from './hover-animation-button';
+import { TextRoll } from './text-roll';
 
 type CategoryFilter = 'all' | MeatCategory;
 
@@ -40,10 +43,13 @@ function ProductCard({ product, displayTitle, index, onSelect }: ProductCardProp
         <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-hairline/70 bg-[#0d0b0a] shadow-[0_10px_28px_rgba(22,18,17,0.08)]">
           <img
             src={product.image}
+            srcSet={`${product.image.replace(/\.webp$/, '-450w.webp')} 450w, ${product.image} 900w`}
+            sizes="(max-width: 640px) 46vw, (max-width: 1024px) 45vw, 28vw"
             alt={displayTitle}
             width={900}
             height={900}
             loading={index < 3 ? 'eager' : 'lazy'}
+            fetchPriority={index < 2 ? 'high' : 'auto'}
             decoding="async"
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
           />
@@ -70,6 +76,8 @@ export default function CatalogEcommerce({
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [selected, setSelected] = React.useState<MeatItem | null>(null);
   const filterRef = React.useRef<HTMLDivElement | null>(null);
+  const modalRef = React.useRef<HTMLDivElement | null>(null);
+  const lastFocusedRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     if (!filterOpen) return;
@@ -96,20 +104,54 @@ export default function CatalogEcommerce({
     return items.filter((item) => item.category === category);
   }, [items, category]);
 
-  // Bloqueo de scroll iOS-safe + cierre con Escape al abrir la ficha de detalle
+  // Bloqueo de scroll iOS-safe + trampa de foco + restauración de foco + cierre con Escape
   React.useEffect(() => {
     if (!selected) return;
 
+    lastFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     lockScroll();
 
+    const focusFirst = requestAnimationFrame(() => {
+      const container = modalRef.current;
+      if (!container) return;
+      const focusable = Array.from(
+        container.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')
+      ).filter((el) => el.getClientRects().length > 0);
+      (focusable[0] ?? container).focus();
+    });
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected(null);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelected(null);
+        return;
+      }
+      if (e.key !== 'Tab' || !modalRef.current) return;
+      const focusable = Array.from(
+        modalRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')
+      ).filter((el) => el.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !modalRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !modalRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
+      cancelAnimationFrame(focusFirst);
       unlockScroll();
       document.removeEventListener('keydown', onKeyDown);
+      if (lastFocusedRef.current && document.contains(lastFocusedRef.current)) {
+        lastFocusedRef.current.focus();
+      }
     };
   }, [selected]);
 
@@ -132,8 +174,10 @@ export default function CatalogEcommerce({
           >
             <div className="flex max-w-xl flex-col gap-2.5 sm:gap-3">
               <h1 className="t-h1 text-ink">
-                {t.catalog.titlePrefix}{' '}
-                <span className="text-burgundy">{t.catalog.titleAccent}</span>
+                <TextRoll inView={false}>{t.catalog.titlePrefix}</TextRoll>{' '}
+                <span className="text-burgundy">
+                  <TextRoll inView={false}>{t.catalog.titleAccent}</TextRoll>
+                </span>
               </h1>
 
               <p className="t-lead text-ink-muted max-w-[44ch]">
@@ -167,16 +211,16 @@ export default function CatalogEcommerce({
             </div>
           </div>
 
-          {/* Bandeja desplegable en flujo normal (empuja las fotos hacia abajo, nunca las tapa) */}
+          {/* Bandeja editorial compacta de chips (mínima altura para dar prioridad a las fotos) */}
           {filterOpen && (
             <div
               id="mobile-category-panel"
               role="menu"
               aria-label={t.catalog.categoriesHeading}
-              className="lg:hidden rounded-2xl bg-white/80 border border-hairline p-2 flex flex-col gap-1"
+              className="lg:hidden border-y border-hairline/90 py-3 flex flex-wrap items-center gap-2"
             >
               {[
-                { value: 'all' as CategoryFilter, label: t.catalog.allLong },
+                { value: 'all' as CategoryFilter, label: t.catalog.allShort },
                 ...FILTER_CATEGORIES.map((c) => ({
                   value: c.value as CategoryFilter,
                   label: t.catalog.categoryLabels[c.value],
@@ -194,14 +238,19 @@ export default function CatalogEcommerce({
                       setFilterOpen(false);
                     }}
                     className={cn(
-                      'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm text-start transition-colors cursor-pointer',
+                      'inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs tracking-[0.01em] transition-[background-color,border-color,color,transform] duration-150 cursor-pointer active:scale-[0.97] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy',
                       active
-                        ? 'bg-ink text-paper font-medium'
-                        : 'text-ink/85 hover:bg-paper-alt'
+                        ? 'bg-ink text-paper border border-burgundy font-medium shadow-[0_2px_8px_rgba(22,18,17,0.16)]'
+                        : 'bg-paper-alt/70 text-ink/85 border border-burgundy/55 hover:border-burgundy hover:text-ink'
                     )}
                   >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full bg-burgundy shrink-0"
+                      />
+                    )}
                     <span>{opt.label}</span>
-                    {active && <Check className="size-4 shrink-0" />}
                   </button>
                 );
               })}
@@ -284,7 +333,7 @@ export default function CatalogEcommerce({
         <div className="mt-8 sm:mt-12 rounded-2xl bg-[#141110] text-paper px-6 py-9 sm:px-10 sm:py-11 border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10 text-center lg:text-start">
           <div className="flex flex-col items-center lg:items-start gap-2 max-w-lg">
             <h2 className="t-h3 text-paper">
-              {t.catalog.ctaTitle}
+              <TextRoll>{t.catalog.ctaTitle}</TextRoll>
             </h2>
             <p className="t-body text-paper/75">
               {t.catalog.ctaSubtitle}
@@ -292,24 +341,26 @@ export default function CatalogEcommerce({
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto shrink-0">
-            <a
+            <HoverAnimationButton
               href={`https://wa.me/${whatsappIntl}?text=${encodeURIComponent(t.catalog.ctaWhatsappMsg)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 rounded-xl bg-burgundy text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform]"
-            >
-              <MessageCircle className="size-4" />
-              <span>{t.catalog.ctaWhatsapp}</span>
-            </a>
-            <a
+              variant="dark"
+              showArrow={false}
+              icon={<MessageCircle className="size-4" />}
+              text={t.catalog.ctaWhatsapp}
+              className="w-full sm:w-auto !bg-burgundy !border-[#B91C2C]"
+            />
+            <HoverAnimationButton
               href={`mailto:${email}?subject=${encodeURIComponent(t.catalog.ctaEmailSubject)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 rounded-xl border border-white/20 bg-white/5 text-paper text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white/15 active:scale-[0.98] transition-[background-color,transform]"
-            >
-              <Mail className="size-4" />
-              <span>{t.catalog.ctaEmail}</span>
-            </a>
+              variant="dark"
+              showArrow={false}
+              icon={<Mail className="size-4" />}
+              text={t.catalog.ctaEmail}
+              className="w-full sm:w-auto"
+            />
           </div>
         </div>
         {/* Minibotón centrado al final (44px táctil): vuelve a 02 · Nuestros productos */}
@@ -338,7 +389,9 @@ export default function CatalogEcommerce({
           aria-labelledby="modal-meat-title"
         >
           <div
-            className="w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl bg-paper text-ink sm:rounded-2xl sm:shadow-2xl overflow-y-auto overscroll-contain flex flex-col sm:grid sm:grid-cols-2"
+            ref={modalRef}
+            tabIndex={-1}
+            className="w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl bg-paper text-ink sm:rounded-2xl sm:shadow-2xl overflow-y-auto overscroll-contain flex flex-col sm:grid sm:grid-cols-2 focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Foto 1:1 completa a pantalla completa arriba en móvil + botón X */}
@@ -371,7 +424,7 @@ export default function CatalogEcommerce({
                     type="button"
                     onClick={() => setSelected(null)}
                     aria-label={t.catalog.closeDetail}
-                    className="hidden sm:flex size-10 -mt-2 -mr-2 items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper-alt cursor-pointer"
+                    className="hidden sm:flex size-11 -mt-2 -mr-2 items-center justify-center rounded-full text-ink-muted hover:text-ink hover:bg-paper-alt active:scale-95 transition-[background-color,color,transform] cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
                   >
                     <X className="size-5" />
                   </button>
@@ -389,15 +442,15 @@ export default function CatalogEcommerce({
                 </p>
               </div>
 
-              <a
+              <ShimmerButton
                 href={buildWhatsappHref(selected)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 min-h-[50px] px-6 rounded-xl bg-burgundy text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-burgundy-dark active:scale-[0.98] transition-[background-color,transform]"
-              >
-                <MessageCircle className="size-4" />
-                <span>{t.catalog.consultWhatsapp}</span>
-              </a>
+                variant="burgundy"
+                text={t.catalog.consultWhatsapp}
+                icon={<MessageCircle className="size-4" />}
+                className="w-full"
+              />
             </div>
           </div>
         </div>

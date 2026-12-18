@@ -159,7 +159,12 @@ function NavLinkHover({
 }) {
   if (reduced) {
     return (
-      <a href={href} tabIndex={tabIndex} onClick={onClick} className="inline-block">
+      <a
+        href={href}
+        tabIndex={tabIndex}
+        onClick={onClick}
+        className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#101014] touch-manipulation"
+      >
         {label}
       </a>
     );
@@ -170,7 +175,7 @@ function NavLinkHover({
       href={href}
       tabIndex={tabIndex}
       onClick={onClick}
-      className="group/link-hover inline-block no-underline focus-visible:outline-none"
+      className="group/link-hover inline-block no-underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] focus-visible:ring-offset-4 focus-visible:ring-offset-[#101014] touch-manipulation"
     >
       <span className="sr-only">{label}</span>
       <span
@@ -227,8 +232,8 @@ export default function ImmersiveFullscreenNav({
 
   const isReducedMotion = reduceMotion();
   const { closedInitial, open: openClipPath, closedFinal } = CLIPS[clipOrigin] ?? CLIPS.left;
-  const openDuration = 1.1;
-  const closeDuration = 1.0;
+  const openDuration = 0.55;
+  const closeDuration = 0.45;
 
   useEffect(() => {
     if (!transparentHeader) return;
@@ -286,8 +291,7 @@ export default function ImmersiveFullscreenNav({
     timeline.to(overlayRef.current, {
       clipPath: openClipPath,
       duration: openDuration,
-      delay: 0.12,
-      ease: 'power4.inOut',
+      ease: 'power3.out',
     });
   };
 
@@ -337,7 +341,6 @@ export default function ImmersiveFullscreenNav({
   };
 
   const onToggleMenu = () => {
-    if (isAnimatingRef.current) return;
     if (isOpen) {
       onCloseMenu();
       return;
@@ -360,26 +363,26 @@ export default function ImmersiveFullscreenNav({
 
     gsap.fromTo(
       linksRef.current,
-      { y: 30, opacity: 0 },
+      { y: 24, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.75,
+        duration: 0.45,
         ease: 'power2.out',
-        stagger: 0.065,
-        delay: 0.6,
+        stagger: 0.045,
+        delay: 0.18,
       }
     );
 
     gsap.fromTo(
       ctaRef.current,
-      { y: 16, opacity: 0 },
+      { y: 14, opacity: 0 },
       {
         y: 0,
         opacity: 1,
-        duration: 0.6,
+        duration: 0.4,
         ease: 'power2.out',
-        delay: 0.85,
+        delay: 0.32,
       }
     );
   }, [isOpen]);
@@ -449,7 +452,9 @@ export default function ImmersiveFullscreenNav({
             aria-label={brandFullName}
           >
             <img
-              src="/brand/asalam-isotipo-color-sin-fondo.webp"
+              src="/brand/asalam-isotipo-color-160w.webp"
+              srcSet="/brand/asalam-isotipo-color-160w.webp 160w, /brand/asalam-isotipo-color-sin-fondo.webp 651w"
+              sizes="64px"
               alt="Asalam Halal"
               width={64}
               height={44}
@@ -460,12 +465,12 @@ export default function ImmersiveFullscreenNav({
           </a>
 
           <div className="flex items-center gap-6">
-            {/* Selector tipográfico minimalista en tablet y ordenador (cero píldoras, cero cajas) */}
+            {/* Selector tipográfico minimalista en tablet y ordenador (área táctil 44px) */}
             <div
               role="group"
               aria-label={t.nav.chooseLanguage}
               dir="ltr"
-              className="hidden md:flex items-center gap-3.5"
+              className="hidden md:flex items-center gap-0.5"
             >
               {LOCALES.map((item) => {
                 const active = item.code === locale;
@@ -475,13 +480,21 @@ export default function ImmersiveFullscreenNav({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setLocale(item.code)}
-                    className={`py-1 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] ${
                       active
-                        ? 'text-white border-b-[1.5px] border-[#B91C2C]'
-                        : 'text-white/40 hover:text-white/85 border-b-[1.5px] border-transparent'
+                        ? 'text-white'
+                        : 'text-white/45 hover:text-white/90'
                     }`}
                   >
-                    {item.short}
+                    <span
+                      className={
+                        active
+                          ? 'border-b-[1.5px] border-[#B91C2C] pb-0.5'
+                          : 'border-b-[1.5px] border-transparent pb-0.5'
+                      }
+                    >
+                      {item.short}
+                    </span>
                   </button>
                 );
               })}
@@ -493,7 +506,7 @@ export default function ImmersiveFullscreenNav({
               onClick={onToggleMenu}
               aria-label={isOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={isOpen}
-              className="flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 px-2 -me-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+              className="flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 px-2 -me-2 rounded-md touch-manipulation active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C]"
             >
               <span
                 className={`block h-[2px] w-full rounded-full bg-[#B91C2C] transition-all duration-700 ease-in-out delay-150 motion-reduce:transition-none ${
@@ -566,12 +579,12 @@ export default function ImmersiveFullscreenNav({
             style={{ opacity: 0, transform: 'translateY(16px)' }}
             className="flex flex-col items-center text-center gap-6 pt-2 pb-1"
           >
-            {/* Selector tipográfico editorial en móvil: 1 toque, cero píldoras, cero ventanas extra */}
+            {/* Selector tipográfico editorial en móvil: 1 toque, área táctil 44x44px */}
             <div
               role="group"
               aria-label={t.nav.chooseLanguage}
               dir="ltr"
-              className="md:hidden flex items-center justify-center gap-5"
+              className="md:hidden flex items-center justify-center gap-2"
             >
               {LOCALES.map((item) => {
                 const active = item.code === locale;
@@ -582,10 +595,10 @@ export default function ImmersiveFullscreenNav({
                     tabIndex={isOpen ? 0 : -1}
                     aria-pressed={active}
                     onClick={() => setLocale(item.code)}
-                    className={`min-h-[40px] px-1 inline-flex items-center text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] ${
                       active
                         ? 'text-white font-semibold'
-                        : 'text-white/35 hover:text-white/75 font-normal'
+                        : 'text-white/45 hover:text-white/85 font-normal'
                     }`}
                   >
                     <span
@@ -610,7 +623,7 @@ export default function ImmersiveFullscreenNav({
                 href="/mayoristas"
                 tabIndex={isOpen ? 0 : -1}
                 onClick={onCloseMenu}
-                className="inline-flex items-center justify-center gap-2.5 w-[min(100%,18.5rem)] min-h-[46px] px-7 py-2.5 rounded-full border-[1.5px] border-[#B91C2C] text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-[#B91C2C] active:scale-[0.98] transition-[background-color,color,transform] duration-200"
+                className="inline-flex items-center justify-center gap-2.5 w-[min(100%,18.5rem)] min-h-[46px] px-7 py-2.5 rounded-full border-[1.5px] border-[#B91C2C] text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-[#B91C2C] active:scale-[0.98] transition-[background-color,color,transform] duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
               >
                 <span>{t.nav.wholesaleCta}</span>
                 <span aria-hidden="true" className="text-white rtl:rotate-180">→</span>

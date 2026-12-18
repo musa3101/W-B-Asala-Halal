@@ -86,6 +86,7 @@ export interface TranslationDictionary {
       nameError: string;
       email: string;
       emailPlaceholder: string;
+      emailError: string;
       emailPrivacy: string;
       phone: string;
       phonePlaceholder: string;
@@ -97,9 +98,16 @@ export interface TranslationDictionary {
       address: string;
       addressPlaceholder: string;
       addressError: string;
+      consentPrefix: string;
+      consentLink: string;
+      consentError: string;
+      consentInfo: string;
+      cooldownError: string;
       submit: string;
+      sending: string;
       back: string;
       sentStatus: string;
+      errorStatus: string;
       openGmailWeb: string;
       mailSubjectPrefix: string;
       mailIntro: string;

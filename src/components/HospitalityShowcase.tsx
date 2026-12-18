@@ -1,5 +1,8 @@
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
 import { useI18n } from '../i18n';
+import ShimmerButton from './ui/shimmer-button';
+import { TextRoll } from './ui/text-roll';
 
 /**
  * Sección de hostelería con foto de ambiente responsive (<picture>).
@@ -59,8 +62,10 @@ export default function HospitalityShowcase({
             variants={item}
             className="t-h1 text-ink"
           >
-            {t.hospitality.pageTitlePrefix}{' '}
-            <span className="text-burgundy">{t.hospitality.pageTitleAccent}</span>
+            <TextRoll inView={false}>{t.hospitality.pageTitlePrefix}</TextRoll>{' '}
+            <span className="text-burgundy">
+              <TextRoll inView={false}>{t.hospitality.pageTitleAccent}</TextRoll>
+            </span>
           </motion.h1>
         </motion.div>
 
@@ -75,6 +80,7 @@ export default function HospitalityShowcase({
               src={mobileSrc}
               alt={imageAlt}
               loading="eager"
+              fetchPriority="high"
               decoding="async"
               className="h-full w-full object-cover object-[center_78%] md:object-center"
             />
@@ -122,7 +128,7 @@ export default function HospitalityShowcase({
           variants={item}
           className="t-h2 text-ink"
         >
-          {t.hospitality.teaserTitle}
+          <TextRoll>{t.hospitality.teaserTitle}</TextRoll>
         </Heading>
         <motion.p
           variants={item}
@@ -168,21 +174,12 @@ export default function HospitalityShowcase({
           </motion.p>
 
           <motion.div variants={item}>
-            <motion.a
+            <ShimmerButton
               href="/mayoristas"
-              whileHover={reduce ? undefined : { y: -1 }}
-              whileTap={reduce ? undefined : { scale: 0.98 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-              className="group inline-flex w-fit items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] bg-paper text-ink text-xs font-semibold uppercase tracking-[0.14em] hover:bg-gold-light transition-colors duration-200 touch-manipulation"
-            >
-              <span>{t.hospitality.teaserCta}</span>
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180"
-              >
-                →
-              </span>
-            </motion.a>
+              variant="dark"
+              text={t.hospitality.teaserCta}
+              icon={<ArrowRight className="size-4 rtl:rotate-180" />}
+            />
           </motion.div>
         </motion.div>
       </div>

@@ -47,6 +47,16 @@
   textarea {
     font-size: 16px;
   }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-burgundy);
+    outline-offset: 2px;
+  }
 }
 
 /* ==========================================================================
@@ -172,4 +182,159 @@ html[lang="ar"] {
 
 html[lang="ar"] * {
   letter-spacing: 0 !important;
+}
+
+/* ==========================================================================
+   BOTÓN DE REGRESO ATRÁS (btn-17 — Hover Animation Button, sin styled-components)
+   ========================================================================== */
+@layer components {
+  .btn-17,
+  .btn-17 *,
+  .btn-17 :after,
+  .btn-17 :before,
+  .btn-17:after,
+  .btn-17:before {
+    border: 0 solid;
+    box-sizing: border-box;
+  }
+
+  .btn-17 {
+    -webkit-tap-highlight-color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 99rem;
+    border-width: 1.5px;
+    padding: 0.65rem 1.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    z-index: 0;
+    touch-action: manipulation;
+    -webkit-mask-image: -webkit-radial-gradient(#000, #fff);
+    transition: transform 0.15s ease;
+  }
+
+  @media (min-width: 640px) {
+    .btn-17 {
+      min-height: 48px;
+      padding: 0.75rem 2.25rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  .btn-17:active {
+    transform: scale(0.97);
+  }
+
+  .btn-17:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .btn-17:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+
+  .btn-17--dark {
+    background-color: #0d0b0a;
+    border-color: rgba(246, 242, 236, 0.35);
+    color: #fff;
+  }
+
+  .btn-17--dark:after,
+  .btn-17--dark:before {
+    background: #fff;
+  }
+
+  .btn-17--light {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+
+  .btn-17--light:after,
+  .btn-17--light:before {
+    background: #fff;
+  }
+
+  .btn-17 .btn-17-text-container {
+    display: block;
+    overflow: hidden;
+    position: relative;
+    mix-blend-mode: difference;
+  }
+
+  .btn-17 .btn-17-text {
+    display: inline-flex;
+    position: relative;
+  }
+
+  .btn-17:hover .btn-17-text {
+    animation: btn17-move-up-alternate 0.3s forwards;
+  }
+
+  .btn-17:after,
+  .btn-17:before {
+    --skew: 0.2;
+    content: "";
+    display: block;
+    height: 104%;
+    left: calc(-50% - 50% * var(--skew));
+    pointer-events: none;
+    position: absolute;
+    top: -104%;
+    transform: skew(calc(150deg * var(--skew))) translateY(var(--progress, 0));
+    transition: transform 0.22s ease;
+    width: 100%;
+    z-index: -1;
+  }
+
+  .btn-17:after {
+    --progress: 0%;
+    left: calc(50% + 50% * var(--skew));
+    top: 102%;
+    z-index: -1;
+  }
+
+  .btn-17:hover:before {
+    --progress: 100%;
+  }
+
+  .btn-17:hover:after {
+    --progress: -102%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-17:hover .btn-17-text {
+      animation: none;
+    }
+    .btn-17:after,
+    .btn-17:before {
+      transition: none;
+    }
+  }
+}
+
+@keyframes btn17-move-up-alternate {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(80%);
+  }
+  51% {
+    transform: translateY(-80%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
