@@ -93,7 +93,7 @@ const HERO_SLIDES: HeroSlide[] = [
   <section
     id="inicio"
     data-hero-theme="dark"
-    class="relative w-full min-h-[calc(100lvh_+_68px)] sm:min-h-[100lvh] overflow-hidden bg-[#0d0b0a] flex flex-col justify-end"
+    class="relative w-full min-h-[calc(100lvh_+_68px)] sm:min-h-[100svh] overflow-hidden bg-[#0d0b0a] flex flex-col justify-end"
     aria-label="Presentación principal"
   >
     <!-- Fotos a ancho completo (sin franjas laterales) siempre debajo del header y fundidas hacia abajo -->
@@ -122,7 +122,7 @@ const HERO_SLIDES: HeroSlide[] = [
                 data-motion={motionVariant}
                 class={`hero-slide absolute inset-0 w-full h-full bg-[#DFD1B7] will-change-[opacity,transform] opacity-0 z-0 ${visibilityClass} ${reducedFallback}`}
               >
-                <picture class="block w-full h-full md:pt-4 md:pb-28 lg:pt-4 lg:pb-32">
+                <picture class="block w-full h-full pt-2 pb-36 sm:pt-4 sm:pb-44 md:pt-4 md:pb-48 lg:pt-4 lg:pb-48">
                   <source
                     media="(min-width: 768px) and (orientation: landscape), (min-width: 1024px)"
                     srcset={slide.wideSrc}
@@ -159,19 +159,23 @@ const HERO_SLIDES: HeroSlide[] = [
       </div>
     </div>
 
-    <!-- Fundido inferior suave (oscuro en fotos; limpio en láminas pergamino dejando solo la base negra tras Safari) -->
+    <!-- Fundido inferior suave (oscuro en fotos; pergamino limpio en láminas claras + base móvil para barra Safari) -->
     <div
       id="hero-scrim-dark"
-      class="hero-scrim-dark absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out"
+      class="hero-scrim-dark absolute inset-x-0 bottom-0 h-60 sm:h-64 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/88 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out"
       aria-hidden="true"
     ></div>
     <div
-      class="hero-scrim-base absolute inset-x-0 bottom-0 h-28 sm:h-16 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out opacity-0"
+      class="hero-scrim-light absolute inset-x-0 bottom-0 h-52 sm:h-52 bg-gradient-to-t from-[#DFD1B7] via-[#DFD1B7]/92 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out opacity-0"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="hero-scrim-base sm:hidden absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d0b0a] via-[#0d0b0a]/85 to-transparent pointer-events-none z-10 transition-opacity duration-[1200ms] ease-out opacity-0"
       aria-hidden="true"
     ></div>
 
     <!-- Contenido único del Hero: Firma editorial compacta al pie para priorizar las fotos -->
-    <div class="relative z-20 w-full site-rail pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-8 flex flex-col items-center text-center">
+    <div class="relative z-20 w-full site-rail pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-9 md:pb-10 flex flex-col items-center text-center">
       <div id="hero-copy" class="hero-copy max-w-xl w-full flex flex-col items-center gap-1.5">
         <h1 class="hero-title t-h1 w-full">
           <HeroStrokeTitle
@@ -340,7 +344,7 @@ const HERO_SLIDES: HeroSlide[] = [
     }
 
     #inicio[data-hero-theme='light'] .hero-title {
-      color: rgba(22, 18, 17, 0.88);
+      color: #161211;
       filter: none;
     }
 
@@ -350,6 +354,10 @@ const HERO_SLIDES: HeroSlide[] = [
 
     #inicio[data-hero-theme='light'] .hero-scrim-dark {
       opacity: 0;
+    }
+
+    #inicio[data-hero-theme='light'] .hero-scrim-light {
+      opacity: 1;
     }
 
     #inicio[data-hero-theme='light'] .hero-scrim-base {
