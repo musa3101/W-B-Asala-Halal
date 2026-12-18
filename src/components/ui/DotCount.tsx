@@ -143,7 +143,12 @@ export function DotCount({
   }, [progress, onDone, onReveal]);
 
   useEffect(() => {
-    if (gone) return;
+    if (gone) {
+      (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = true;
+      window.dispatchEvent(new CustomEvent('asalam:intro-done'));
+      return;
+    }
+    (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = false;
     if (sessionKey) {
       try {
         window.sessionStorage.setItem(sessionKey, '1');
@@ -476,6 +481,7 @@ export function DotCount({
         setRevealing(true);
         el.style.background = 'transparent';
         opening.current?.();
+        window.dispatchEvent(new CustomEvent('asalam:intro-reveal'));
         if (reduced) {
           el.style.transition = 'opacity 0.4s ease';
           el.style.opacity = '0';
@@ -483,6 +489,8 @@ export function DotCount({
       } else if (phase === 'reveal' && now - phaseAt > (reduced ? 450 : revealMs + 50)) {
         restoreBody();
         setGone(true);
+        (window as Window & { __asalamIntroDone?: boolean }).__asalamIntroDone = true;
+        window.dispatchEvent(new CustomEvent('asalam:intro-done'));
         done.current?.();
         return;
       }
