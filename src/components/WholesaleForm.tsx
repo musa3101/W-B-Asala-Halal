@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { AlertCircle, Check, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AlertCircle, Check, ChevronDown, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useI18n } from '../i18n';
 import ShimmerButton from './ui/shimmer-button';
@@ -69,17 +69,19 @@ function isValidAddress(value: string): boolean {
   return !isLikelyFakeText(trimmed, 3);
 }
 
-const COOLDOWN_KEY = 'asalam:ws-last-sent';
-const COOLDOWN_MS = 60_000;
+const SUCCESS_DURATION_MS = 20_000;
 
 /**
  * Formulario de alta para restaurantes (estilo InputForm oscuro 21st.dev).
  * Incluye validación inteligente, consentimiento RGPD y protección anti-bot silenciosa sin CAPTCHA.
+ * Al enviar con éxito: limpia y remonta el formulario al instante (evita autofill amarillo en Safari iOS)
+ * y muestra una confirmación elegante que desaparece automáticamente a los 20 segundos.
  */
 export default function WholesaleForm({ email }: Props) {
   const { t } = useI18n();
   const f = t.hospitality.form;
 
+  const [formKey, setFormKey] = useState(0);
   const [name, setName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -89,8 +91,35 @@ export default function WholesaleForm({ email }: Props) {
   const [consent, setConsent] = useState(false);
   const [honey, setHoney] = useState('');
   const [touched, setTouched] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error' | 'cooldown'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const mountTimeRef = useRef<number>(Date.now());
+  const hideTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleHideSuccess = () => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+    }
+    hideTimerRef.current = window.setTimeout(() => {
+      setStatus('idle');
+      hideTimerRef.current = null;
+    }, SUCCESS_DURATION_MS);
+  };
+
+  const dismissSuccess = () => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+    setStatus('idle');
+  };
 
   const nameInvalid = touched && isLikelyFakeText(name, 2);
   const emailInvalid = touched && !isValidEmailOptional(contactEmail);
@@ -145,21 +174,16 @@ export default function WholesaleForm({ email }: Props) {
       return;
     }
 
-    // Protección anti-bot silenciosa sin CAPTCHA: honeypot + tiempo mínimo humano (2.5s)
+    // Protección anti-bot silenciosa sin CAPTCHA: honeypot + tiempo mínimo humano (2.5s tras carga)
     if (honey.trim() || Date.now() - mountTimeRef.current < 2500) {
       setStatus('sent');
+      scheduleHideSuccess();
       return;
     }
 
-    // Límite de envíos repetidos (cooldown 60s)
-    try {
-      const lastSent = Number(window.sessionStorage.getItem(COOLDOWN_KEY) || '0');
-      if (lastSent && Date.now() - lastSent < COOLDOWN_MS) {
-        setStatus('cooldown');
-        return;
-      }
-    } catch {
-      // Ignorar en modo privado estricto
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
     }
 
     setStatus('submitting');
@@ -191,20 +215,18 @@ export default function WholesaleForm({ email }: Props) {
         throw new Error(`HTTP ${res.status}`);
       }
 
-      try {
-        window.sessionStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-      } catch {
-        // Ignorar
-      }
-
-      setStatus('sent');
+      // Reset limpio + remontaje de inputs para que Safari iOS elimine cualquier estado de autofill
       setTouched(false);
       setName('');
       setContactEmail('');
       setPhone('');
+      setZone(MALLORCA_ZONES[0].value);
       setRestaurant('');
       setAddress('');
       setConsent(false);
+      setFormKey((k) => k + 1);
+      setStatus('sent');
+      scheduleHideSuccess();
     } catch {
       setStatus('error');
     }
@@ -217,7 +239,7 @@ export default function WholesaleForm({ email }: Props) {
 
   const inputClass = (invalid?: boolean) =>
     cn(
-      'w-full h-11 px-3.5 bg-transparent border rounded-lg text-base sm:text-sm text-paper placeholder:text-paper/35 focus:outline-none transition-colors duration-150 appearance-none touch-manipulation',
+      'ws-input w-full h-11 px-3.5 bg-[#141110] border rounded-lg text-base sm:text-sm text-paper placeholder:text-paper/35 focus:outline-none transition-colors duration-150 appearance-none touch-manipulation',
       invalid
         ? 'border-burgundy focus:border-burgundy'
         : 'border-white/15 focus:border-white/45'
@@ -226,7 +248,7 @@ export default function WholesaleForm({ email }: Props) {
   const labelClass = 'text-sm font-medium text-paper';
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-5">
+    <form key={formKey} onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-5">
       {/* Honeypot invisible anti-spam */}
       <input
         type="text"
@@ -429,24 +451,42 @@ export default function WholesaleForm({ email }: Props) {
         />
       </div>
 
-      {status === 'cooldown' && (
-        <div
-          role="alert"
-          className="rounded-lg bg-white/[0.06] border border-gold/30 px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-paper/85"
-        >
-          <AlertCircle className="size-4 text-gold-light shrink-0" aria-hidden="true" />
-          <span>{f.cooldownError}</span>
-        </div>
-      )}
-
       {status === 'sent' && (
         <div
+          key={`sent-${formKey}`}
           role="status"
           aria-live="polite"
-          className="rounded-lg bg-white/[0.06] border border-white/15 px-4 py-3.5 flex items-center gap-2.5 text-xs sm:text-sm text-paper/90"
+          className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0e2618] via-[#0d1f15] to-[#121614] border border-[#18A352]/50 shadow-[0_14px_34px_rgba(24,163,82,0.16)] px-4 py-4"
         >
-          <Check className="size-4 text-gold-light shrink-0" aria-hidden="true" />
-          <span>{f.sentStatus}</span>
+          <div className="flex items-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className="size-9 rounded-full bg-[#18A352]/20 border border-[#18A352]/50 text-[#34D399] flex items-center justify-center shrink-0"
+            >
+              <Check className="size-4.5 stroke-[2.5]" />
+            </span>
+            <p className="flex-1 text-xs sm:text-sm font-medium text-paper leading-relaxed">
+              {f.sentStatus}
+            </p>
+            <button
+              type="button"
+              onClick={dismissSuccess}
+              aria-label="Cerrar aviso"
+              className="size-9 -me-1 rounded-full text-paper/60 hover:text-paper hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          {/* Barra sutil de cuenta atrás de 20 segundos */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#18A352]/20"
+          >
+            <div
+              className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r from-[#18A352] to-[#34D399] motion-reduce:hidden"
+              style={{ animation: `ws-countdown ${SUCCESS_DURATION_MS}ms linear forwards` }}
+            />
+          </div>
         </div>
       )}
 

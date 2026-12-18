@@ -25,6 +25,15 @@ export const ar: TranslationDictionary = {
     title: 'جزارة حلال في بالما دي مايوركا',
     subtitle: 'أصالة وجودة اللحم الحلال منذ 2018',
   },
+  ribbon: {
+    ariaLabel: 'معلومات سريعة عن جزارة السلام حلال',
+    items: [
+      'على بُعد دقيقتين من بيري غاراو',
+      'لحم حلال 100% معتمد',
+      'طلبات للأفراد والمطاعم',
+      'مفتوح كل يوم',
+    ],
+  },
   about: {
     kicker: '01 · من نحن',
     tagline: 'منذ 2018، بالقرب من أهلنا وزبائننا.',
@@ -110,6 +119,7 @@ export const ar: TranslationDictionary = {
     onGoogleMaps: 'على خرائط Google',
     googleReviewLabel: 'تقييم على Google',
     readMore: 'قراءة المزيد من التقييمات',
+    leaveReview: 'اترك لنا تقييمًا',
     prevAria: 'التقييمات السابقة',
     nextAria: 'التقييمات التالية',
     recency: {

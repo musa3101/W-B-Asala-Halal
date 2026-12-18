@@ -25,6 +25,15 @@ export const en: TranslationDictionary = {
     title: 'Halal Butcher Shop in Palma de Mallorca',
     subtitle: 'Halal craft and tradition since 2018',
   },
+  ribbon: {
+    ariaLabel: 'Carnicería Asalam Halal highlights',
+    items: [
+      '2 minutes from Pere Garau',
+      '100% Certified Halal Meat',
+      'Orders for home and restaurants',
+      'Open every day',
+    ],
+  },
   about: {
     kicker: '01 · About us',
     tagline: 'Serving our community since 2018.',
@@ -110,6 +119,7 @@ export const en: TranslationDictionary = {
     onGoogleMaps: 'on Google Maps',
     googleReviewLabel: 'Google review',
     readMore: 'Read more reviews',
+    leaveReview: 'Leave us a review',
     prevAria: 'Scroll reviews left',
     nextAria: 'Scroll reviews right',
     recency: {

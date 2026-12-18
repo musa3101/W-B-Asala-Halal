@@ -1,9 +1,16 @@
 import gsap from 'gsap';
 import type { MouseEvent, RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { LOCALES, useI18n } from '../../i18n';
+import { LOCALES, useI18n, type Locale } from '../../i18n';
 import { lockScroll, unlockScroll } from '../../lib/scrollLock';
 import { normalizePath } from '../../lib/navMemory';
+
+const LOCALE_FLAG_COLORS: Record<Locale, readonly [string, string]> = {
+  es: ['#E63946', '#F4C430'],
+  fr: ['#5B8DEF', '#E63946'],
+  ar: ['#E63946', '#22B563'],
+  en: ['#5B8DEF', '#E63946'],
+};
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -225,6 +232,8 @@ export default function ImmersiveFullscreenNav({
   const isAnimatingRef = useRef(false);
   const linksRef = useRef<(HTMLDivElement | null)[]>([]);
   const ctaRef = useRef<HTMLDivElement | null>(null);
+  const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   const reduceMotion = () =>
     typeof window !== 'undefined' &&
@@ -255,7 +264,28 @@ export default function ImmersiveFullscreenNav({
     };
   }, [transparentHeader]);
 
+  useEffect(() => {
+    if (!isLangMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
+        setIsLangMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsLangMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isLangMenuOpen]);
+
   const onOpenMenu = () => {
+    setIsLangMenuOpen(false);
     setIsOpen(true);
     timelineRef.current?.kill();
 
@@ -465,40 +495,86 @@ export default function ImmersiveFullscreenNav({
           </a>
 
           <div className="flex items-center gap-6">
-            {/* Selector tipográfico minimalista en tablet y ordenador (área táctil 44px) */}
-            <div
-              role="group"
-              aria-label={t.nav.chooseLanguage}
-              dir="ltr"
-              className="hidden md:flex items-center gap-0.5"
-            >
-              {LOCALES.map((item) => {
-                const active = item.code === locale;
-                return (
+            {/* Selector desplegable minimalista en tablet y ordenador (muestra solo el activo y despliega los demás) */}
+            {(() => {
+              const activeMeta = LOCALES.find((item) => item.code === locale) ?? LOCALES[0];
+              const [activeFirstColor, activeSecondColor] = LOCALE_FLAG_COLORS[activeMeta.code];
+              const [activeFirstChar, activeSecondChar] = activeMeta.short;
+              const otherLocales = LOCALES.filter((item) => item.code !== locale);
+
+              return (
+                <div
+                  ref={langMenuRef}
+                  dir="ltr"
+                  className="hidden md:block relative"
+                >
                   <button
-                    key={item.code}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => setLocale(item.code)}
-                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] ${
-                      active
-                        ? 'text-white'
-                        : 'text-white/45 hover:text-white/90'
+                    aria-label={t.nav.chooseLanguage}
+                    aria-haspopup="listbox"
+                    aria-expanded={isLangMenuOpen}
+                    title={activeMeta.nativeName}
+                    onClick={() => setIsLangMenuOpen((prev) => !prev)}
+                    className="min-h-[44px] min-w-[44px] px-2 inline-flex items-center justify-center gap-1.5 rounded-md text-[11px] font-semibold uppercase tracking-[0.16em] cursor-pointer touch-manipulation active:scale-95 transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C]"
+                  >
+                    <span className="border-b-[1.5px] border-[#B91C2C] pb-0.5">
+                      <span style={{ color: activeFirstColor }}>{activeFirstChar}</span>
+                      <span style={{ color: activeSecondColor }}>{activeSecondChar}</span>
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      className={`size-2.5 text-white/45 transition-transform duration-200 motion-reduce:transition-none ${
+                        isLangMenuOpen ? 'rotate-180 text-white/80' : ''
+                      }`}
+                    >
+                      <path
+                        d="M2.5 4.5L6 8L9.5 4.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+
+                  <div
+                    role="listbox"
+                    aria-label={t.nav.chooseLanguage}
+                    aria-hidden={!isLangMenuOpen}
+                    className={`absolute left-1/2 -translate-x-1/2 top-[calc(100%+4px)] min-w-[54px] rounded-lg border border-white/10 bg-[#0d0b0a]/95 backdrop-blur-md p-1 shadow-xl shadow-black/50 flex flex-col gap-0.5 origin-top transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+                      isLangMenuOpen
+                        ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+                        : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'
                     }`}
                   >
-                    <span
-                      className={
-                        active
-                          ? 'border-b-[1.5px] border-[#B91C2C] pb-0.5'
-                          : 'border-b-[1.5px] border-transparent pb-0.5'
-                      }
-                    >
-                      {item.short}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    {otherLocales.map((item) => {
+                      const [firstColor, secondColor] = LOCALE_FLAG_COLORS[item.code];
+                      const [firstChar, secondChar] = item.short;
+                      return (
+                        <button
+                          key={item.code}
+                          type="button"
+                          role="option"
+                          aria-selected={false}
+                          tabIndex={isLangMenuOpen ? 0 : -1}
+                          title={item.nativeName}
+                          onClick={() => {
+                            setLocale(item.code);
+                            setIsLangMenuOpen(false);
+                          }}
+                          className="min-h-[38px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[11px] font-medium uppercase tracking-[0.16em] opacity-75 hover:opacity-100 hover:bg-white/[0.06] transition-[opacity,background-color] duration-150 cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C]"
+                        >
+                          <span style={{ color: firstColor }}>{firstChar}</span>
+                          <span style={{ color: secondColor }}>{secondChar}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             <button
               ref={toggleButtonRef}
@@ -588,27 +664,31 @@ export default function ImmersiveFullscreenNav({
             >
               {LOCALES.map((item) => {
                 const active = item.code === locale;
+                const [firstColor, secondColor] = LOCALE_FLAG_COLORS[item.code];
+                const [firstChar, secondChar] = item.short;
                 return (
                   <button
                     key={item.code}
                     type="button"
                     tabIndex={isOpen ? 0 : -1}
                     aria-pressed={active}
+                    title={item.nativeName}
                     onClick={() => setLocale(item.code)}
-                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-xs uppercase tracking-[0.18em] transition-opacity duration-200 cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C2C] ${
                       active
-                        ? 'text-white font-semibold'
-                        : 'text-white/45 hover:text-white/85 font-normal'
+                        ? 'opacity-100 font-semibold'
+                        : 'opacity-55 hover:opacity-100 font-medium'
                     }`}
                   >
                     <span
                       className={
                         active
                           ? 'border-b-[1.5px] border-[#B91C2C] pb-0.5'
-                          : 'pb-0.5'
+                          : 'border-b-[1.5px] border-transparent pb-0.5'
                       }
                     >
-                      {item.short}
+                      <span style={{ color: firstColor }}>{firstChar}</span>
+                      <span style={{ color: secondColor }}>{secondChar}</span>
                     </span>
                   </button>
                 );

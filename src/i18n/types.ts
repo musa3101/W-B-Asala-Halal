@@ -47,6 +47,10 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
   };
+  ribbon: {
+    ariaLabel: string;
+    items: readonly string[];
+  };
   about: {
     kicker: string;
     tagline: string;
@@ -118,6 +122,7 @@ export interface TranslationDictionary {
     onGoogleMaps: string;
     googleReviewLabel: string;
     readMore: string;
+    leaveReview: string;
     prevAria: string;
     nextAria: string;
     recency: {
