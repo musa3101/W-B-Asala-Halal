@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import WholesaleForm from '../components/WholesaleForm';
 import HospitalityShowcase from '../components/HospitalityShowcase';
 import HospitalitySteps from '../components/HospitalitySteps';
+import SanitaryGuarantee from '../components/SanitaryGuarantee';
+import SectionDivider from '../components/SectionDivider.astro';
 import DotCount from '../components/ui/DotCount';
 import HoverAnimationButton from '../components/ui/hover-animation-button';
 import { TextRoll } from '../components/ui/text-roll';
@@ -24,40 +26,51 @@ import { SITE } from '../data/site';
     desktopSrc="/hosteleria/fondo-tablet.webp"
   />
 
-  <!-- 3 pasos en horizontal (crema cálido) -->
+  <!-- 3 pasos en horizontal + recorrido detallado progresivo -->
   <HospitalitySteps client:idle />
 
-  <!-- Alta de restaurantes: estilo oscuro minimalista fundido con el footer -->
+  <!-- Garantía sanitaria auditada APPCC + Alérgenos para hostelería -->
+  <SanitaryGuarantee client:idle />
+
+  <!-- Separador de página oficial entre Garantía y Formulario -->
+  <SectionDivider class="!bg-[#E4D6C2] pt-4" />
+
+  <!-- Alta de restaurantes: claro editorial sobre crema, con contraste limpio antes del footer negro -->
   <section
     id="alta"
-    class="bg-[#0d0b0a] text-paper py-14 sm:py-20 scroll-mt-20 overflow-x-clip"
+    data-zone="wholesale-form-section"
+    class="bg-paper text-ink pt-10 pb-12 sm:pt-16 sm:pb-16 scroll-mt-20 overflow-x-clip"
     aria-labelledby="alta-title"
   >
     <div class="max-w-xl mx-auto px-5 sm:px-8">
       <div class="flex flex-col gap-2.5 mb-8">
         <h2
           id="alta-title"
-          class="t-h2 text-paper"
+          class="t-h2 text-ink"
         >
-          <TextRoll client:visible i18nKey="hospitality.formTitle" fallback="Solicita tu alta" />
+          <TextRoll client:visible i18nKey="hospitality.formTitle" fallback="¿Tienes un restaurante? Solicita tu acceso." />
         </h2>
-        <p data-i18n="hospitality.formSubtitle" class="t-body text-paper/75">
-          Déjanos los datos de tu restaurante y nos pondremos en contacto contigo.
+        <p data-i18n="hospitality.formSubtitle" class="t-body text-ink-muted">
+          Déjanos tus datos y nos pondremos en contacto contigo para gestionar tu alta en nuestra plataforma privada de pedidos.
         </p>
       </div>
 
       <WholesaleForm client:idle email={SITE.contact.email} />
 
-      <!-- Único botón «Volver atrás» centrado al final (44px táctil) -->
-      <div class="pt-10 flex justify-center">
+      <!-- Único botón «Volver atrás» centrado y más compacto en móvil -->
+      <div class="pt-9 flex justify-center">
         <HoverAnimationButton
           href="/#mayoristas"
           smartBack={true}
-          variant="dark"
+          variant="light"
           i18nKey="hospitality.form.back"
           text="Volver atrás"
+          className="!min-h-[38px] !px-5 !py-2 !text-[11px] sm:!min-h-[46px] sm:!px-8 sm:!py-3 sm:!text-[13px]"
         />
       </div>
     </div>
   </section>
+
+  <!-- Separador de página oficial antes del footer -->
+  <SectionDivider class="!bg-[#2B070C] pb-5" />
 </Layout>

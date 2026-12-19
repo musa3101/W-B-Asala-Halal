@@ -9,14 +9,15 @@ const bgClass = bg === 'dark' ? 'bg-[#0d0b0a]' : 'bg-paper';
 ---
 
 <div
+  data-zone="divider"
   class={`w-full ${bgClass} ${className}`}
   role="separator"
   aria-hidden="true"
 >
-  <div class="site-rail py-2 sm:py-3 flex items-center gap-3.5 sm:gap-5">
-    <!-- Trazo izquierdo rojo puro bandera de Marruecos (#C1272D) -->
+  <div class="w-full px-0 sm:max-w-6xl sm:mx-auto sm:px-8 lg:px-10 py-2 sm:py-3 flex items-center gap-3 sm:gap-5">
+    <!-- Trazo izquierdo rojo bandera de Marruecos (#C1272D) completo de borde a borde en móvil -->
     <div
-      class="h-[1.5px] flex-1 bg-gradient-to-r from-transparent via-[#C1272D]/85 to-[#C1272D]"
+      class="h-[1.5px] flex-1 bg-[#C1272D] sm:bg-gradient-to-r sm:from-transparent sm:via-[#C1272D]/85 sm:to-[#C1272D]"
     ></div>
 
     <!-- Sello central SVG 1:1 (nunca se deforma en ningún tamaño de pantalla) -->
@@ -44,9 +45,9 @@ const bgClass = bg === 'dark' ? 'bg-[#0d0b0a]' : 'bg-paper';
       />
     </svg>
 
-    <!-- Trazo derecho rojo puro bandera de Marruecos (#C1272D) -->
+    <!-- Trazo derecho rojo bandera de Marruecos (#C1272D) completo de borde a borde en móvil -->
     <div
-      class="h-[1.5px] flex-1 bg-gradient-to-l from-transparent via-[#C1272D]/85 to-[#C1272D]"
+      class="h-[1.5px] flex-1 bg-[#C1272D] sm:bg-gradient-to-l sm:from-transparent sm:via-[#C1272D]/85 sm:to-[#C1272D]"
     ></div>
   </div>
 </div>

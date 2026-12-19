@@ -4,6 +4,7 @@ import { useReducedMotion } from 'framer-motion';
 import { cn } from '../../lib/utils';
 import { useI18n } from '../../i18n';
 import { TextRoll } from './text-roll';
+import AppccSeal from './AppccSeal';
 
 const FAQ_SLIDES = [
   {
@@ -65,6 +66,7 @@ export default function FaqSection() {
   return (
     <section
       id="preguntas-frecuentes"
+      data-zone="faq"
       aria-label={t.faq.kicker}
       className="bg-[#141110] text-paper py-14 sm:py-18 md:py-22 border-t border-white/10"
     >
@@ -150,6 +152,10 @@ export default function FaqSection() {
                 </div>
               );
             })}
+          </div>
+          {/* Sello vectorial APPCC centrado al pie del acordeón */}
+          <div className="mt-7 pt-2 flex justify-center">
+            <AppccSeal variant="dark" className="w-[96px] sm:w-[108px] h-auto" />
           </div>
         </div>
       </div>

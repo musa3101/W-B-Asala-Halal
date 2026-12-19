@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DotCount from '../components/ui/DotCount';
+import BeyondMeatGallery from '../components/ui/BeyondMeatGallery';
+import SectionDivider from '../components/SectionDivider.astro';
+import { SITE } from '../data/site';
+---
+
+<Layout
+  title={`Mucho más que carne — ${SITE.brandFullName}`}
+  description="Panadería marroquí, dulces tradicionales, alimentación y despensa, menaje tradicional y charcutería en Carnicería Asalam Halal, Palma de Mallorca."
+>
+  <!-- Intro ágil (~1.5s) solo al entrar por primera vez a /mas-que-carne -->
+  <DotCount client:only="react" variant="subpage" sessionKey="asalam:intro-mas-que-carne" />
+
+  <BeyondMeatGallery
+    client:load
+    addressShort={SITE.contact.addressShort}
+    mapsUrl={SITE.contact.mapsUrl}
+  />
+
+  <!-- Separador Marruecos simétrico antes del footer -->
+  <SectionDivider class="pb-8 sm:pb-12" />
+</Layout>

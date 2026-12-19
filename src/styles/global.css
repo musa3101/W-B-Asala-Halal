@@ -4,15 +4,15 @@
 @import "@fontsource-variable/dm-sans/opsz.css";
 
 @theme {
-  --color-paper: #F6F2EC;
-  --color-paper-alt: #EDE6DC;
+  --color-paper: #EFE6D8;
+  --color-paper-alt: #E4D7C3;
   --color-ink: #161211;
   --color-ink-muted: #5C544E;
   --color-burgundy: #6D0E18;
   --color-burgundy-dark: #4C0810;
   --color-gold: #9E7A53;
   --color-gold-light: #CFA05C;
-  --color-hairline: rgba(22, 18, 17, 0.12);
+  --color-hairline: rgba(22, 18, 17, 0.15);
 
   --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
@@ -25,9 +25,11 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
   }
 
   body {
+    overscroll-behavior-y: none;
     font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
@@ -48,17 +50,30 @@
     font-size: 16px;
   }
 
-  /* Evita el fondo amarillo chillón de Safari iOS / Chrome al autocompletar campos oscuros */
+  /* Bloquea la previsualización nativa (long-press / Guardar en Fotos / Copiar sujeto en iOS),
+     la selección y el arrastre en todas las fotos, logos e iconos de la web.
+     Los clicks y taps siguen funcionando normal en botones y enlaces padre. */
+  img,
+  picture,
+  svg {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+    pointer-events: none;
+  }
+
+  /* Evita el fondo amarillo chillón de Safari iOS / Chrome al autocompletar campos */
   input.ws-input:-webkit-autofill,
   input.ws-input:-webkit-autofill:hover,
   input.ws-input:-webkit-autofill:focus,
   input.ws-input:-webkit-autofill:active,
   input.ws-input:autofill {
-    -webkit-box-shadow: 0 0 0 1000px #141110 inset !important;
-    box-shadow: 0 0 0 1000px #141110 inset !important;
-    -webkit-text-fill-color: #F6F2EC !important;
-    caret-color: #F6F2EC !important;
-    color-scheme: dark;
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #161211 !important;
+    caret-color: #161211 !important;
+    color-scheme: light;
     transition: background-color 99999s ease-in-out 0s;
   }
 
@@ -360,4 +375,411 @@ html[lang="ar"] * {
   to {
     transform: scaleX(0);
   }
+}
+
+/* ==========================================================================
+   ANIMACIONES GPU (SOLO TRANSFORM + OPACITY) PARA «CÓMO TRABAJAMOS»
+   Cero re-renders de React y cero repaints de box-shadow en Safari iOS.
+   ========================================================================== */
+@keyframes hs-progress-x {
+  0%, 6% { transform: scaleX(0.06); }
+  28%, 38% { transform: scaleX(0.5); }
+  62%, 88% { transform: scaleX(1); }
+  96%, 100% { transform: scaleX(0.06); }
+}
+
+@keyframes hs-progress-y {
+  0%, 6% { transform: scaleY(0.08); }
+  28%, 38% { transform: scaleY(0.52); }
+  62%, 88% { transform: scaleY(1); }
+  96%, 100% { transform: scaleY(0.08); }
+}
+
+@keyframes hs-step-glow {
+  0%, 4% { opacity: 0; }
+  10%, 28% { opacity: 1; }
+  36%, 100% { opacity: 0; }
+}
+
+@keyframes hs-step-lift {
+  0%, 4% { transform: translate3d(0, 0, 0); }
+  10%, 28% { transform: translate3d(0, -3px, 0); }
+  36%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+.hs-progress-x {
+  will-change: transform;
+  animation: hs-progress-x 7.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.hs-progress-y {
+  will-change: transform;
+  animation: hs-progress-y 7.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.hs-step-glow {
+  opacity: 0;
+  will-change: opacity;
+  animation: hs-step-glow 7.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.hs-step-lift {
+  will-change: transform;
+  animation: hs-step-lift 7.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.hs-delay-0 { animation-delay: 0s; }
+.hs-delay-1 { animation-delay: 2.5s; }
+.hs-delay-2 { animation-delay: 5s; }
+
+/* Entrada suave al hacer scroll (compositor GPU puro) */
+.hs-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1), opacity 420ms ease-out;
+}
+
+.hs-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-progress-x,
+  .hs-progress-y,
+  .hs-step-glow,
+  .hs-step-lift {
+    animation: none !important;
+    will-change: auto;
+  }
+  .hs-progress-x { transform: scaleX(1); }
+  .hs-progress-y { transform: scaleY(1); }
+  .hs-step-glow { opacity: 0; }
+  .hs-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+
+/* ==========================================================================
+   DIRECCIÓN EDITORIAL ARTESANAL (Papel Kraft + Bloques Pizarra & Burdeos)
+   ========================================================================== */
+
+/* Textura física sutil (grano estático SVG, 0 coste CPU/GPU) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Superficies por sección (Portada) */
+[data-zone="about"] {
+  background-color: #EFE6D8;
+}
+
+[data-zone="products"] {
+  background-color: #161210;
+  color: #F5EDE2;
+}
+
+[data-zone="products-cta"] {
+  background-color: #3D0910;
+  border-color: rgba(216, 171, 103, 0.32);
+  color: #F5EDE2;
+}
+
+[data-zone="beyond-teaser"] {
+  background-color: #E4D7C3;
+}
+
+[data-zone="hospitality-teaser"] {
+  background-color: #3B080E;
+  color: #F5EDE2;
+}
+
+[data-zone="reviews"] {
+  background-color: #E1D2BC;
+}
+
+[data-zone="review-card"] {
+  background-color: #F7F1E6;
+}
+
+[data-zone="contact"] {
+  background-color: #EFE6D8;
+}
+
+[data-zone="contact-card"] {
+  background-color: #F8F3EA;
+}
+
+[data-zone="location"] {
+  background-color: #E4D7C3;
+}
+
+[data-zone="faq"] {
+  background-color: #26070B;
+  color: #F5EDE2;
+}
+
+[data-zone="divider"] {
+  background-color: #EFE6D8;
+}
+
+/* Superficies por sección (Subpáginas y Modales — Mobile-First) */
+[data-zone="catalog-page"] {
+  background-color: #EFE6D8;
+}
+
+[data-zone="catalog-header"] {
+  background-color: #161210;
+  color: #F5EDE2;
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
+}
+
+@media (min-width: 640px) {
+  [data-zone="catalog-header"] {
+    padding: 1.35rem 1.75rem;
+  }
+}
+
+[data-zone="catalog-cta"] {
+  background-color: #3D0910;
+  color: #F5EDE2;
+}
+
+[data-zone="catalog-modal"],
+[data-zone="catalog-modal-backdrop"] {
+  background-color: #F6EFE3;
+}
+
+@media (min-width: 640px) {
+  [data-zone="catalog-modal-backdrop"] {
+    background-color: rgba(22, 18, 17, 0.72);
+  }
+}
+
+[data-zone="wholesale-hero"] {
+  background-color: #161210;
+  color: #F5EDE2;
+}
+
+[data-zone="wholesale-steps"] {
+  background-color: #E4D6C2;
+}
+
+[data-zone="wholesale-step-card"] {
+  background-color: #F6EFE4;
+}
+
+[data-zone="wholesale-form-section"] {
+  background-color: #2B070C;
+  color: #F5EDE2;
+}
+
+[data-zone="wholesale-form-card"] {
+  background-color: #F7F1E6;
+  color: #161211;
+}
+
+[data-zone="beyond-page"] {
+  background-color: #EFE6D8;
+}
+
+[data-zone="beyond-band"] {
+  background-color: #E3D5C0;
+  border-radius: 1rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  [data-zone="beyond-band"] {
+    padding-inline: 1.5rem;
+  }
+}
+
+[data-zone="legal-page"] {
+  background-color: #DFD1BC;
+}
+
+[data-zone="legal-sheet"] {
+  background-color: #F7F1E6;
+  border: 1px solid rgba(22, 18, 17, 0.18);
+  border-radius: 1rem;
+  padding: 1.75rem 1.25rem;
+  box-shadow: 0 16px 40px rgba(22, 18, 17, 0.08);
+}
+
+@media (min-width: 640px) {
+  [data-zone="legal-sheet"] {
+    padding: 2.75rem 2.5rem;
+  }
+}
+
+/* Contraste AA/AAA en zonas oscuras (Pizarra y Burdeos) */
+[data-zone="products"] .text-ink,
+[data-zone="hospitality-teaser"] .text-ink,
+[data-zone="faq"] .text-ink,
+[data-zone="catalog-header"] .text-ink,
+[data-zone="wholesale-hero"] .text-ink,
+[data-zone="wholesale-form-section"] .text-ink {
+  color: #F5EDE2;
+}
+
+[data-zone="products"] .text-ink\/85,
+[data-zone="products"] .text-ink\/82,
+[data-zone="products"] .text-ink\/80,
+[data-zone="products"] .text-ink-muted,
+[data-zone="hospitality-teaser"] .text-ink\/85,
+[data-zone="hospitality-teaser"] .text-ink\/82,
+[data-zone="hospitality-teaser"] .text-ink\/80,
+[data-zone="hospitality-teaser"] .text-ink-muted,
+[data-zone="faq"] .text-ink\/85,
+[data-zone="faq"] .text-ink\/82,
+[data-zone="faq"] .text-ink\/80,
+[data-zone="faq"] .text-ink-muted,
+[data-zone="catalog-header"] .text-ink\/85,
+[data-zone="catalog-header"] .text-ink\/82,
+[data-zone="catalog-header"] .text-ink\/80,
+[data-zone="catalog-header"] .text-ink-muted,
+[data-zone="wholesale-hero"] .text-ink\/85,
+[data-zone="wholesale-hero"] .text-ink\/82,
+[data-zone="wholesale-hero"] .text-ink\/80,
+[data-zone="wholesale-hero"] .text-ink-muted,
+[data-zone="wholesale-form-section"] .text-ink\/85,
+[data-zone="wholesale-form-section"] .text-ink\/82,
+[data-zone="wholesale-form-section"] .text-ink\/80,
+[data-zone="wholesale-form-section"] .text-ink-muted {
+  color: rgba(245, 237, 226, 0.8);
+}
+
+[data-zone="products"] .text-burgundy,
+[data-zone="hospitality-teaser"] .text-burgundy,
+[data-zone="faq"] .text-burgundy,
+[data-zone="catalog-header"] .text-burgundy,
+[data-zone="wholesale-hero"] .text-burgundy,
+[data-zone="wholesale-form-section"] .text-burgundy {
+  color: #E05260;
+}
+
+[data-zone="products"] .text-gold,
+[data-zone="hospitality-teaser"] .text-gold,
+[data-zone="faq"] .text-gold,
+[data-zone="catalog-header"] .text-gold,
+[data-zone="wholesale-hero"] .text-gold,
+[data-zone="wholesale-form-section"] .text-gold {
+  color: #D8AB67;
+}
+
+[data-zone="products"] .border-hairline,
+[data-zone="products"] .border-ink\/15,
+[data-zone="products"] .border-ink\/20,
+[data-zone="products"] .border-ink\/25,
+[data-zone="hospitality-teaser"] .border-hairline,
+[data-zone="hospitality-teaser"] .border-ink\/15,
+[data-zone="hospitality-teaser"] .border-ink\/20,
+[data-zone="hospitality-teaser"] .border-ink\/25,
+[data-zone="faq"] .border-hairline,
+[data-zone="faq"] .border-ink\/15,
+[data-zone="faq"] .border-ink\/20,
+[data-zone="faq"] .border-ink\/25,
+[data-zone="catalog-header"] .border-hairline,
+[data-zone="catalog-header"] .border-ink\/15,
+[data-zone="catalog-header"] .border-ink\/20,
+[data-zone="catalog-header"] .border-ink\/25,
+[data-zone="wholesale-hero"] .border-hairline,
+[data-zone="wholesale-hero"] .border-ink\/15,
+[data-zone="wholesale-hero"] .border-ink\/20,
+[data-zone="wholesale-hero"] .border-ink\/25,
+[data-zone="wholesale-form-section"] .border-hairline,
+[data-zone="wholesale-form-section"] .border-ink\/15,
+[data-zone="wholesale-form-section"] .border-ink\/20,
+[data-zone="wholesale-form-section"] .border-ink\/25 {
+  border-color: rgba(245, 237, 226, 0.24);
+}
+
+/* Botones de flecha, filtros y controles dentro de zonas oscuras */
+[data-zone="products"] .bg-paper,
+[data-zone="hospitality-teaser"] .bg-paper,
+[data-zone="catalog-header"] .bg-paper,
+[data-zone="wholesale-hero"] .bg-paper,
+[data-zone="wholesale-form-section"] .bg-paper {
+  background-color: rgba(245, 237, 226, 0.12);
+  color: #F5EDE2;
+}
+
+/* Puntos indicadores del carrusel de productos sobre pizarra oscura */
+[data-zone="products"] [role="tablist"] .bg-ink\/25 {
+  background-color: rgba(245, 237, 226, 0.3);
+}
+
+[data-zone="products"] [role="tablist"] .bg-burgundy {
+  background-color: #E05260;
+}
+
+/* Chips del filtro móvil en cabecera oscura de /catalogo */
+[data-zone="catalog-header"] .bg-paper-alt\/70 {
+  background-color: rgba(245, 237, 226, 0.1);
+  color: #F5EDE2;
+  border-color: rgba(216, 171, 103, 0.45);
+}
+
+[data-zone="catalog-header"] .bg-ink {
+  background-color: #6D0E18;
+  color: #FFFFFF;
+  border-color: #E05260;
+}
+
+/* Botón Volver atrás sobre secciones oscuras */
+[data-zone="wholesale-form-section"] .btn-17--light,
+[data-zone="wholesale-hero"] .btn-17--light,
+[data-zone="catalog-header"] .btn-17--light {
+  background-color: rgba(245, 237, 226, 0.12);
+  border-color: rgba(245, 237, 226, 0.38);
+  color: #F5EDE2;
+}
+
+/* Restaurar tinta oscura dentro de la tarjeta clara del formulario en /mayoristas */
+[data-zone="wholesale-form-card"] .text-ink {
+  color: #161211;
+}
+
+[data-zone="wholesale-form-card"] .text-ink\/85,
+[data-zone="wholesale-form-card"] .text-ink\/82,
+[data-zone="wholesale-form-card"] .text-ink\/80 {
+  color: rgba(22, 18, 17, 0.85);
+}
+
+[data-zone="wholesale-form-card"] .text-ink-muted {
+  color: #5C544E;
+}
+
+[data-zone="wholesale-form-card"] .text-burgundy {
+  color: #6D0E18;
+}
+
+[data-zone="wholesale-form-card"] .text-gold {
+  color: #9E7A53;
+}
+
+[data-zone="wholesale-form-card"] .border-hairline,
+[data-zone="wholesale-form-card"] .border-ink\/15,
+[data-zone="wholesale-form-card"] .border-ink\/20,
+[data-zone="wholesale-form-card"] .border-ink\/25 {
+  border-color: rgba(22, 18, 17, 0.22);
+}
+
+[data-zone="wholesale-form-card"] .bg-paper {
+  background-color: #EFE6D8;
+  color: #161211;
 }

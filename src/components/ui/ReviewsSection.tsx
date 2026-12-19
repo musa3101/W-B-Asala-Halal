@@ -8,7 +8,6 @@ import {
 } from '../../data/reviews';
 import { useI18n } from '../../i18n';
 import { TextRoll } from './text-roll';
-import LinkButton from './link-button';
 import ShimmerButton from './shimmer-button';
 
 /**
@@ -54,12 +53,12 @@ function QuoteIcon({ className }: { className?: string }) {
   );
 }
 
-function StarsRow({ rating }: { rating: number }) {
+function StarsRow({ rating, ariaLabel }: { rating: number; ariaLabel: string }) {
   return (
     <div
       role="img"
       className="flex items-center gap-0.5"
-      aria-label={`${rating} de 5 estrellas`}
+      aria-label={ariaLabel}
     >
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
@@ -80,22 +79,25 @@ function ReviewSlide({
   review,
   recencyText,
   googleReviewLabel,
+  starsAriaTemplate,
 }: {
   review: ClientReview;
   recencyText: string;
   googleReviewLabel: string;
+  starsAriaTemplate: string;
 }) {
   const isQuote = review.variant === 'quote';
+  const starsAria = starsAriaTemplate.replace('{rating}', String(review.rating));
 
   if (isQuote) {
     return (
-      <article className="h-full min-h-[250px] sm:min-h-[270px] flex flex-col items-center justify-center text-center px-5 py-7 sm:px-7 rounded-2xl bg-transparent select-none">
+      <article data-zone="review-quote" className="h-full min-h-[250px] sm:min-h-[270px] flex flex-col items-center justify-center text-center px-5 py-7 sm:px-7 rounded-2xl bg-transparent select-none">
         <QuoteIcon className="h-7 w-9 text-[#9E7A53]/55 mb-4 shrink-0" />
         <p className="font-serif text-[1.35rem] sm:text-[1.5rem] font-medium text-[#161211] leading-[1.32] text-pretty max-w-[28ch]">
           «{review.text}»
         </p>
         <div className="mt-5 flex flex-col items-center gap-1.5">
-          <StarsRow rating={review.rating} />
+          <StarsRow rating={review.rating} ariaLabel={starsAria} />
           <p className="text-xs font-semibold text-[#161211] tracking-[0.02em]">
             {review.author}{' '}
             <span className="font-normal text-[#5C544E]">· {recencyText}</span>
@@ -106,10 +108,10 @@ function ReviewSlide({
   }
 
   return (
-    <article className="h-full min-h-[250px] sm:min-h-[270px] flex flex-col justify-between gap-5 p-5 sm:p-6 rounded-2xl bg-[#F6F2EC] border border-[#161211] shadow-[0_6px_22px_rgba(22,18,17,0.05)] select-none">
+    <article data-zone="review-card" className="h-full min-h-[250px] sm:min-h-[270px] flex flex-col justify-between gap-5 p-5 sm:p-6 rounded-2xl bg-[#F6F2EC] border border-[#161211] shadow-[0_6px_22px_rgba(22,18,17,0.05)] select-none">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <StarsRow rating={review.rating} />
+          <StarsRow rating={review.rating} ariaLabel={starsAria} />
           <span className="text-xs font-medium text-[#5C544E]">
             {recencyText}
           </span>
@@ -148,6 +150,7 @@ export default function ReviewsSection({
 }: ReviewsSectionProps) {
   const { t } = useI18n();
   const reduce = useReducedMotion();
+  const sectionRef = React.useRef<HTMLElement | null>(null);
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
   const railRef = React.useRef<HTMLDivElement | null>(null);
   const set0Ref = React.useRef<HTMLDivElement | null>(null);
@@ -157,7 +160,10 @@ export default function ReviewsSection({
   const offsetRef = React.useRef(0);
   const loopWidthRef = React.useRef(0);
   const pausedRef = React.useRef(false);
+  const readingLockRef = React.useRef(false);
+  const inViewRef = React.useRef(true);
   const resumeTimerRef = React.useRef<number | null>(null);
+  const holdTimerRef = React.useRef<number | null>(null);
 
   // Estado del arrastre táctil (1:1 con el dedo)
   const dragRef = React.useRef<{
@@ -204,20 +210,51 @@ export default function ReviewsSection({
     }
   }, []);
 
+  const clearHoldTimer = React.useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  }, []);
+
   const pauseNow = React.useCallback(() => {
     clearResumeTimer();
     pausedRef.current = true;
   }, [clearResumeTimer]);
 
   const scheduleResume = React.useCallback(
-    (delayMs = 3500) => {
+    (delayMs = 4500) => {
       clearResumeTimer();
+      if (readingLockRef.current) return;
       resumeTimerRef.current = window.setTimeout(() => {
-        pausedRef.current = false;
+        if (!readingLockRef.current) {
+          pausedRef.current = false;
+        }
       }, delayMs);
     },
     [clearResumeTimer]
   );
+
+  // Detectar visibilidad de la sección: ahorra CPU fuera de pantalla y reinicia el modo lectura al salir
+  React.useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec || typeof IntersectionObserver === 'undefined') return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true;
+        inViewRef.current = visible;
+        if (!visible && readingLockRef.current) {
+          readingLockRef.current = false;
+          pausedRef.current = false;
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    io.observe(sec);
+    return () => io.disconnect();
+  }, []);
 
   // Medir ancho exacto del bloque y mantenerlo actualizado ante cambios de tamaño
   React.useEffect(() => {
@@ -245,7 +282,13 @@ export default function ReviewsSection({
       lastTime = now;
 
       const w = loopWidthRef.current || measureLoop();
-      if (w > 0 && !pausedRef.current && !dragRef.current.active) {
+      if (
+        w > 0 &&
+        inViewRef.current &&
+        !pausedRef.current &&
+        !readingLockRef.current &&
+        !dragRef.current.active
+      ) {
         offsetRef.current = wrapOffset(
           offsetRef.current - (SPEED_PX_PER_SEC * dt) / 1000,
           w
@@ -260,8 +303,9 @@ export default function ReviewsSection({
     return () => {
       window.cancelAnimationFrame(rafId);
       clearResumeTimer();
+      clearHoldTimer();
     };
-  }, [reduce, reviews.length, measureLoop, wrapOffset, applyTransform, clearResumeTimer]);
+  }, [reduce, reviews.length, measureLoop, wrapOffset, applyTransform, clearResumeTimer, clearHoldTimer]);
 
   // Listeners táctiles nativos (passive: false en touchmove solo para bloquear scroll si el gesto es horizontal)
   React.useEffect(() => {
@@ -274,6 +318,17 @@ export default function ReviewsSection({
       // Dejar libres los bordes laterales (32px) para el gesto Atrás/Adelante de Safari iOS
       if (t.clientX < 32 || t.clientX > window.innerWidth - 32) return;
       pauseNow();
+      clearHoldTimer();
+
+      // Si el usuario mantiene pulsado >= 2s sin hacer scroll vertical, detecta intención de lectura
+      // y deja el carrusel pausado incluso después de soltar (hasta que salga de la sección).
+      holdTimerRef.current = window.setTimeout(() => {
+        if (dragRef.current.active && dragRef.current.axis !== 'y') {
+          readingLockRef.current = true;
+          pausedRef.current = true;
+        }
+      }, 2000);
+
       dragRef.current = {
         active: true,
         axis: 'none',
@@ -292,9 +347,14 @@ export default function ReviewsSection({
       if (dragRef.current.axis === 'none') {
         if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
         dragRef.current.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        if (dragRef.current.axis === 'y') {
+          // Solo estaba haciendo scroll vertical: no bloquear el autoplay
+          clearHoldTimer();
+        }
       }
 
       if (dragRef.current.axis === 'x') {
+        clearHoldTimer();
         if (e.cancelable) e.preventDefault();
         const w = loopWidthRef.current || measureLoop();
         offsetRef.current = wrapOffset(dragRef.current.startOffset + dx, w);
@@ -304,9 +364,20 @@ export default function ReviewsSection({
 
     const onTouchEnd = () => {
       if (!dragRef.current.active) return;
+      const gestureAxis = dragRef.current.axis;
       dragRef.current.active = false;
       dragRef.current.axis = 'none';
-      scheduleResume(3500);
+      clearHoldTimer();
+
+      // Si mantuvo pulsado >= 2s, se queda pausado mientras siga en la sección
+      if (readingLockRef.current) return;
+
+      // Si solo hizo scroll vertical, reanuda pronto; si desplazó lateralmente o tocó rápido, da 4.5s y reanuda
+      if (gestureAxis === 'y') {
+        scheduleResume(1200);
+      } else {
+        scheduleResume(4500);
+      }
     };
 
     el.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -315,12 +386,13 @@ export default function ReviewsSection({
     el.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     return () => {
+      clearHoldTimer();
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [pauseNow, scheduleResume, measureLoop, wrapOffset, applyTransform]);
+  }, [pauseNow, clearHoldTimer, scheduleResume, measureLoop, wrapOffset, applyTransform]);
 
   // Flechas discretas en desktop: desplazamiento suave controlado
   const nudgeBy = (direction: -1 | 1) => {
@@ -356,7 +428,9 @@ export default function ReviewsSection({
 
   return (
     <section
+      ref={sectionRef}
       id="resenas"
+      data-zone="reviews"
       aria-labelledby="resenas-title"
       className="bg-[#EDE6DC] py-14 sm:py-18 md:py-22 border-y border-[#161211]/10 overflow-x-clip"
     >
@@ -371,7 +445,7 @@ export default function ReviewsSection({
               <TextRoll>{t.reviews.title}</TextRoll>
             </h2>
             <div className="flex items-center gap-2 pt-0.5 text-sm text-[#5C544E]">
-              <StarsRow rating={5} />
+              <StarsRow rating={5} ariaLabel={t.reviews.starsAria.replace('{rating}', '5')} />
               <span className="font-semibold text-[#161211]">{averageRating}</span>
               <span>{t.reviews.onGoogleMaps}</span>
             </div>
@@ -433,6 +507,7 @@ export default function ReviewsSection({
                     review={review}
                     recencyText={t.reviews.recency[review.recencyLabel]}
                     googleReviewLabel={t.reviews.googleReviewLabel}
+                    starsAriaTemplate={t.reviews.starsAria}
                   />
                 </div>
               ))}
@@ -441,26 +516,27 @@ export default function ReviewsSection({
         </div>
       </div>
 
-      {/* Acciones de reseñas: botón principal «Leer más reseñas» + botón secundario «Ponnos una reseña» */}
-      <div className="site-rail mt-7 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+      {/* Acciones de reseñas: principal burdeos + secundario enmarcado en rojo/burdeos */}
+      <div className="site-rail mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-5">
         <ShimmerButton
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          variant="dark"
+          variant="burgundy"
           text={t.reviews.readMore}
           icon={<ArrowUpRight className="size-4" />}
           className="w-full sm:w-auto max-w-xs sm:max-w-none"
         />
-        <LinkButton
+        <a
           href={writeReviewUrl}
-          linkProps={{ target: '_blank', rel: 'noopener noreferrer' }}
-          btnText={t.reviews.leaveReview}
-          mobileText={t.reviews.leaveReview}
-          textColor="#161211"
-          hoverColor="#6D0E18"
-          clickedColor="#6D0E18"
-        />
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 w-full sm:w-auto max-w-xs sm:max-w-none rounded-xl bg-[#F6F2EC] border-[1.5px] border-[#B91C2C] text-[#6D0E18] font-sans text-sm font-medium tracking-[0.01em] shadow-[0_4px_14px_rgba(109,14,24,0.08)] hover:bg-[#6D0E18]/[0.06] hover:border-[#6D0E18] active:scale-[0.97] transition-[background-color,border-color,transform] duration-150 ease-out cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D0E18] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EDE6DC]"
+        >
+          <Star className="size-4 stroke-[1.8]" aria-hidden="true" />
+          <span>{t.reviews.leaveReview}</span>
+          <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

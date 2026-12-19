@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import AboutStory from '../components/AboutStory';
 import MeatOrbitCarousel from '../components/ui/MeatOrbitCarousel';
+import BeyondMeatTeaser from '../components/BeyondMeatTeaser';
 import SectionDivider from '../components/SectionDivider.astro';
 import HospitalityShowcase from '../components/HospitalityShowcase';
 import ReviewsSection from '../components/ui/ReviewsSection';
@@ -204,8 +205,8 @@ const HERO_SLIDES: HeroSlide[] = [
             fallback="Carnicería Halal en Palma de Mallorca"
           />
         </h1>
-        <p class="hero-subtitle font-serif italic text-sm sm:text-base font-normal tracking-[0.015em] leading-snug" data-i18n="hero.subtitle">
-          Tradición y corte halal desde 2018
+        <p class="hero-subtitle font-sans text-xs sm:text-[13px] font-medium tracking-[0.04em] leading-snug text-balance" data-i18n="hero.subtitle">
+          {SITE.contact.addressShort}
         </p>
       </div>
     </div>
@@ -228,8 +229,14 @@ const HERO_SLIDES: HeroSlide[] = [
   <!-- 02 / NUESTROS PRODUCTOS (Carrusel orbital GSAP + botón a /catalogo) -->
   <MeatOrbitCarousel client:idle items={FEATURED_MEATS} />
 
-  <!-- Separador Marruecos simétrico 50/50 entre Nuestros productos y Hostelería -->
-  <SectionDivider />
+  <!-- Separador Marruecos simétrico 50/50 entre Nuestros productos y Mucho más que carne -->
+  <SectionDivider class="!bg-[#E4D7C3]" />
+
+  <!-- 02B / MUCHO MÁS QUE CARNE (minisección editorial para cliente particular → /mas-que-carne) -->
+  <BeyondMeatTeaser client:idle />
+
+  <!-- Separador Marruecos simétrico 50/50 entre Mucho más que carne y Hostelería -->
+  <SectionDivider class="!bg-[#E4D7C3]" />
 
   <!-- 03 / HOSTELERÍA Y RESTAURANTES (título arriba + foto alargada móvil) -->
   <HospitalityShowcase
@@ -243,7 +250,7 @@ const HERO_SLIDES: HeroSlide[] = [
   <ReviewsSection client:idle />
 
   <!-- 05 / CONTACTO DIRECTO (transición limpia crema cálido → crema claro) -->
-  <section id="contacto" class="bg-paper pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
+  <section id="contacto" data-zone="contact" class="bg-paper pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
     <div class="site-rail grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       <div class="lg:col-span-5 flex flex-col gap-2">
         <h2 class="t-h2 text-ink">
@@ -258,40 +265,109 @@ const HERO_SLIDES: HeroSlide[] = [
         </p>
       </div>
 
-      <div class="lg:col-span-7 border-t border-hairline">
-        <div class="py-5 sm:py-6 border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6">
-          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.directAttention">
-            Atención directa
+      <div data-zone="contact-card" class="lg:col-span-7 rounded-2xl bg-[#FAF7F2] border-[1.5px] border-ink shadow-[0_12px_32px_rgba(22,18,17,0.07)] divide-y divide-ink/12 overflow-hidden">
+        <!-- Atención directa -->
+        <div class="px-5 py-4.5 sm:px-7 sm:py-5 flex items-center gap-4">
+          <span
+            aria-hidden="true"
+            class="size-10 rounded-xl bg-paper border border-ink/15 text-burgundy flex items-center justify-center shrink-0"
+          >
+            <svg viewBox="0 0 24 24" fill="none" class="size-4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
           </span>
-          <span class="t-h3 text-ink sm:text-end">
-            {SITE.contact.ownerName}
-          </span>
+          <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4">
+            <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.directAttention">
+              Atención directa
+            </span>
+            <span class="font-sans text-[15px] sm:text-base font-semibold text-ink sm:text-end">
+              {SITE.contact.ownerName}
+            </span>
+          </div>
         </div>
 
+        <!-- Teléfono -->
         <a
           href={SITE.contact.provisionalPhoneHref}
-          class="py-5 sm:py-6 min-h-[56px] border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6 group"
+          class="px-5 py-4.5 sm:px-7 sm:py-5 min-h-[60px] flex items-center gap-4 group hover:bg-ink/[0.025] active:bg-ink/[0.04] transition-colors duration-150"
         >
-          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.phone">
-            Teléfono
+          <span
+            aria-hidden="true"
+            class="size-10 rounded-xl bg-paper border border-ink/15 text-burgundy flex items-center justify-center shrink-0 group-hover:border-burgundy/40 transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" class="size-4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
+            </svg>
           </span>
-          <span class="inline-flex items-baseline gap-2 t-h3 text-burgundy group-hover:text-burgundy-dark transition-colors tabular-nums sm:justify-end" dir="ltr">
-            <span>{SITE.contact.provisionalPhoneDisplay}</span>
-            <span aria-hidden="true" class="text-base font-sans text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
-          </span>
+          <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4">
+            <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.phone">
+              Teléfono
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-sans text-[15px] sm:text-base font-semibold text-burgundy group-hover:text-burgundy-dark transition-colors tabular-nums sm:justify-end" dir="ltr">
+              <span>{SITE.contact.provisionalPhoneDisplay}</span>
+              <span aria-hidden="true" class="text-sm text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">↗</span>
+            </span>
+          </div>
         </a>
 
+        <!-- Correo -->
         <a
           href={`mailto:${SITE.contact.email}`}
-          class="py-5 sm:py-6 min-h-[56px] border-b border-hairline flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-6 group"
+          class="px-5 py-4.5 sm:px-7 sm:py-5 min-h-[60px] flex items-center gap-4 group hover:bg-ink/[0.025] active:bg-ink/[0.04] transition-colors duration-150"
         >
-          <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.email">
-            Correo
+          <span
+            aria-hidden="true"
+            class="size-10 rounded-xl bg-paper border border-ink/15 text-burgundy flex items-center justify-center shrink-0 group-hover:border-burgundy/40 transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" class="size-4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
           </span>
-          <span class="inline-flex items-baseline gap-2 t-lead font-medium text-ink group-hover:text-burgundy transition-colors break-all sm:break-normal sm:justify-end" dir="ltr">
-            <span>{SITE.contact.email}</span>
-            <span aria-hidden="true" class="text-sm text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0">↗</span>
+          <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4">
+            <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.email">
+              Correo
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-sans text-[15px] sm:text-base font-semibold text-ink group-hover:text-burgundy transition-colors break-all sm:break-normal sm:justify-end" dir="ltr">
+              <span>{SITE.contact.email}</span>
+              <span aria-hidden="true" class="text-sm text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0">↗</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Dirección completa -->
+        <a
+          href={SITE.contact.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-5 py-4.5 sm:px-7 sm:py-5 min-h-[60px] flex items-center gap-4 group hover:bg-ink/[0.025] active:bg-ink/[0.04] transition-colors duration-150"
+        >
+          <span
+            aria-hidden="true"
+            class="size-10 rounded-xl bg-paper border border-ink/15 text-burgundy flex items-center justify-center shrink-0 group-hover:border-burgundy/40 transition-colors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" class="size-4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
           </span>
+          <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4">
+            <span class="t-eyebrow text-ink-muted shrink-0" data-i18n="contact.address">
+              Dirección
+            </span>
+            <span class="inline-flex items-start sm:items-center gap-1.5 sm:justify-end sm:text-end">
+              <span class="flex flex-col">
+                <span class="font-sans text-[15px] sm:text-base font-semibold text-ink group-hover:text-burgundy transition-colors leading-snug">
+                  C/ Francesc Manuel de los Herreros, 15
+                </span>
+                <span class="font-sans text-xs text-ink-muted mt-0.5">
+                  {SITE.contact.cityLabel}
+                </span>
+              </span>
+              <span aria-hidden="true" class="text-sm text-ink-muted/70 group-hover:text-burgundy group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0 mt-0.5 sm:mt-0">↗</span>
+            </span>
+          </div>
         </a>
       </div>
     </div>
@@ -305,6 +381,9 @@ const HERO_SLIDES: HeroSlide[] = [
 
   <!-- PREGUNTAS FRECUENTES (21st.dev adaptado a Asalam Halal) -->
   <FaqSection client:idle />
+
+  <!-- Separador Marruecos completo entre Preguntas frecuentes y el Footer -->
+  <SectionDivider class="!bg-[#26070B] pb-5" />
 
   <style is:global>
     /* Crossfade cinematográfico con solape real:

@@ -208,6 +208,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
   return (
     <section
       id="productos"
+      data-zone="products"
       className="relative overflow-hidden bg-paper py-10 sm:py-14 lg:py-16"
       aria-label="Nuestros productos destacados"
     >
@@ -240,9 +241,9 @@ export default function MeatOrbitCarousel({ items }: Props) {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label={t.products.prevCut}
-                className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+                className="size-11 rounded-full bg-transparent flex items-center justify-center text-[#E05260] hover:text-[#F06875] active:scale-[0.92] transition-[color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05260]"
               >
-                <ChevronLeft className="size-5" />
+                <ChevronLeft className="size-6 stroke-[2.25]" />
               </button>
 
               <div className="relative size-[min(52vw,236px)] sm:size-[276px] md:size-[232px] lg:size-[328px] shrink-0 cursor-grab active:cursor-grabbing">
@@ -254,7 +255,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
                   style={{ transformOrigin: '55% -160%' }}
                   className="absolute inset-0 will-change-transform"
                 >
-                  <div className="w-full h-full rounded-full overflow-hidden shadow-[0_22px_50px_rgba(22,18,17,0.18)] bg-ink">
+                  <div className="w-full h-full rounded-full overflow-hidden border-[1.5px] border-[#F5EDE2]/30 shadow-[0_22px_50px_rgba(0,0,0,0.45)] bg-ink">
                     <img
                       src={item.image}
                       srcSet={`${item.image.replace(/\.webp$/, '-450w.webp')} 450w, ${item.image} 900w`}
@@ -276,9 +277,9 @@ export default function MeatOrbitCarousel({ items }: Props) {
               type="button"
               onClick={() => step(1)}
               aria-label={t.products.nextCut}
-              className="size-11 rounded-full border border-hairline bg-paper flex items-center justify-center text-ink hover:border-burgundy hover:text-burgundy active:scale-[0.94] transition-[border-color,color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-burgundy"
+              className="size-11 rounded-full bg-transparent flex items-center justify-center text-[#E05260] hover:text-[#F06875] active:scale-[0.92] transition-[color,transform] duration-150 shrink-0 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E05260]"
             >
-              <ChevronRight className="size-5" />
+              <ChevronRight className="size-6 stroke-[2.25]" />
             </button>
           </div>
 
@@ -294,9 +295,6 @@ export default function MeatOrbitCarousel({ items }: Props) {
                     aria-hidden={i !== index}
                     className="col-start-1 row-start-1 flex flex-col items-center md:items-start justify-center gap-2"
                   >
-                    <span className="t-eyebrow text-gold">
-                      {tr?.categoryLabel ?? item.categoryLabel}
-                    </span>
                     <h3 className="t-h3 text-ink">
                       {tr?.subtitle ?? item.subtitle}
                     </h3>
@@ -341,7 +339,7 @@ export default function MeatOrbitCarousel({ items }: Props) {
         </div>
 
         {/* Bloque aparte: tarjeta oscura premium de acceso al catálogo completo */}
-        <div className="mt-10 sm:mt-14 rounded-2xl bg-[#141110] text-paper px-6 py-9 sm:px-10 sm:py-11 border border-white/10 shadow-[0_24px_60px_rgba(20,17,16,0.18)] flex flex-col lg:flex-row items-center justify-between gap-7 lg:gap-10 text-center lg:text-start">
+        <div data-zone="products-cta" className="mt-10 sm:mt-14 rounded-2xl bg-[#141110] text-paper px-6 py-9 sm:px-10 sm:py-11 border border-white/10 shadow-[0_24px_60px_rgba(20,17,16,0.18)] flex flex-col lg:flex-row items-center justify-between gap-7 lg:gap-10 text-center lg:text-start">
           <div className="flex flex-col items-center lg:items-start gap-2.5 max-w-lg">
             <span className="t-eyebrow text-gold-light">
               {t.products.catalogKicker}
@@ -355,28 +353,28 @@ export default function MeatOrbitCarousel({ items }: Props) {
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-5 shrink-0">
-            {/* 3 redonditos limpios y juntitos en móvil (2 cortes + +17); 4 cortes + +15 en sm+, con borde blanco sutil */}
-            <div className="flex items-center gap-2" dir="ltr" aria-hidden="true">
+            {/* 3 redonditos limpios y bien proporcionados en móvil (2 cortes + +17); 4 cortes + +15 en sm+ */}
+            <div className="flex items-center gap-2.5" dir="ltr" aria-hidden="true">
               {items.slice(0, 4).map((item, idx) => (
                 <div
                   key={item.id}
                   className={cn(
-                    'size-9 sm:size-11 rounded-full overflow-hidden border border-paper/25 bg-[#0d0b0a] shadow-[0_4px_12px_rgba(0,0,0,0.35)]',
+                    'size-11 sm:size-12 rounded-full overflow-hidden border border-[#F5EDE2]/35 bg-[#0d0b0a] shadow-[0_4px_12px_rgba(0,0,0,0.35)]',
                     idx >= 2 && 'hidden sm:block',
                   )}
                 >
                   <img
                     src={item.image.replace(/\.webp$/, '-450w.webp')}
                     alt=""
-                    width="44"
-                    height="44"
+                    width="48"
+                    height="48"
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover scale-105"
                   />
                 </div>
               ))}
-              <div className="size-9 sm:size-11 rounded-full border border-paper/25 bg-burgundy text-paper text-[11px] sm:text-xs font-semibold flex items-center justify-center tabular-nums shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
+              <div className="size-11 sm:size-12 rounded-full border border-[#F5EDE2]/35 bg-burgundy text-paper text-xs sm:text-[13px] font-semibold flex items-center justify-center tabular-nums shadow-[0_4px_12px_rgba(0,0,0,0.35)]">
                 <span className="sm:hidden">+17</span>
                 <span className="hidden sm:inline">+15</span>
               </div>

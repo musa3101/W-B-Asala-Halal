@@ -9,8 +9,8 @@ import { TextRoll } from '../components/ui/text-roll';
   title={`Política de Privacidad — ${SITE.brandFullName}`}
   description={`Información sobre protección de datos personales (RGPD y LOPDGDD) de ${SITE.brandFullName}.`}
 >
-  <article class="bg-paper py-12 sm:py-20">
-    <div class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
+  <article data-zone="legal-page" class="bg-paper py-12 sm:py-20">
+    <div data-zone="legal-sheet" class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
       <header class="flex flex-col gap-2.5 pb-6 border-b border-hairline">
         <span class="t-eyebrow text-gold">
           Información legal
@@ -26,7 +26,7 @@ import { TextRoll } from '../components/ui/text-roll';
             1. Responsable del tratamiento
           </h2>
           <p>
-            De conformidad con el Reglamento General de Protección de Datos (RGPD UE 2016/679) y la LOPDGDD 3/2018, el responsable es <strong>{SITE.legalProvisional.holderName}</strong> ({SITE.brandFullName}), NIF {SITE.legalProvisional.taxId}, con domicilio en {SITE.legalProvisional.city} y correo{' '}
+            De conformidad con el Reglamento General de Protección de Datos (RGPD UE 2016/679) y la LOPDGDD 3/2018, el responsable es <strong>{SITE.legalProvisional.holderName}</strong> ({SITE.brandFullName}), NIF {SITE.legalProvisional.taxId}, con domicilio en {SITE.legalProvisional.address} y correo{' '}
             <a href={`mailto:${SITE.legalProvisional.email}`} class="text-burgundy font-medium hover:underline">
               {SITE.legalProvisional.email}
             </a>.
@@ -38,7 +38,7 @@ import { TextRoll } from '../components/ui/text-roll';
             2. Finalidad y base legal
           </h2>
           <p>
-            Esta web no dispone de cuentas de usuario ni almacena bases de datos de clientes. Únicamente tratamos los datos que nos envías voluntariamente por correo electrónico, teléfono o WhatsApp para responder consultas, gestionar encargos en tienda o tramitar solicitudes de hostelería.
+            Esta web no dispone de cuentas de usuario ni almacena bases de datos de clientes. Únicamente tratamos los datos que nos envías voluntariamente por correo electrónico, teléfono, WhatsApp o mediante el formulario de solicitud para hostelería, con el fin de responder consultas, gestionar encargos en tienda o tramitar solicitudes profesionales.
           </p>
           <p>
             La base legal es tu consentimiento al iniciar el contacto y, en su caso, la gestión de una relación comercial o precontractual.
@@ -50,7 +50,7 @@ import { TextRoll } from '../components/ui/text-roll';
             3. Conservación y cesión de datos
           </h2>
           <p>
-            Conservamos tus datos solo durante el tiempo necesario para atender tu solicitud o cumplir las obligaciones legales aplicables. No cedemos datos a terceros salvo obligación legal.
+            Conservamos tus datos solo durante el tiempo necesario para atender tu solicitud o cumplir las obligaciones legales aplicables. No cedemos ni vendemos datos a terceros salvo obligación legal; únicamente las solicitudes enviadas desde el formulario web de hostelería se canalizan mediante el servicio técnico FormSubmit para hacerlas llegar directamente al correo electrónico del negocio.
           </p>
         </section>
 

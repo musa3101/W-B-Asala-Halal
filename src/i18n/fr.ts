@@ -12,6 +12,7 @@ export const fr: TranslationDictionary = {
     home: 'Accueil',
     about: 'À propos',
     products: 'Nos produits',
+    store: 'Notre boutique',
     contact: 'Contact',
     openMenu: 'Ouvrir le menu',
     closeMenu: 'Fermer le menu',
@@ -23,7 +24,7 @@ export const fr: TranslationDictionary = {
   },
   hero: {
     title: 'Boucherie Halal à Palma de Majorque',
-    subtitle: 'Tradition et découpe halal depuis 2018',
+    subtitle: 'C/ Francesc Manuel de los Herreros, 15 · Palma',
   },
   ribbon: {
     ariaLabel: 'Informations clés de la Boucherie Asalam Halal',
@@ -42,6 +43,8 @@ export const fr: TranslationDictionary = {
       'Nous servons aujourd’hui aussi bien les particuliers que les restaurants et professionnels de la restauration — des tables locales majorquines aux restaurants marocains et autres cuisines qui nous font confiance.',
       'Nous continuons d’avancer fidèles à ce qui nous a guidés depuis le premier jour : qualité, proximité et confiance.',
     ],
+    sanitaryTitle: 'Autocontrôle sanitaire APPCC (HACCP) audité',
+    sanitaryDetail: 'Règlement (CE) 852/2004 · Contrôle des allergènes UE 1169/2011',
   },
   products: {
     kicker: '02 · Nos produits',
@@ -60,26 +63,46 @@ export const fr: TranslationDictionary = {
     teaserTitle: 'Vous avez un restaurant ?',
     teaserSubtitle: 'Nous préparons la viande halal selon les exigences de votre cuisine.',
     teaserCta: 'Service restaurants',
-    pageTitlePrefix: 'Viande halal',
-    pageTitleAccent: 'pour votre cuisine.',
+    pageTitlePrefix: 'Viande halal pour',
+    pageTitleAccent: 'restaurants et hôtellerie',
     pageSubtitle: 'En direct de notre boucherie pour les restaurants et professionnels de Palma.',
+    pageHeroSubtitle:
+      'Un service pensé pour les restaurants et professionnels de la restauration qui recherchent de la viande halal et un contact direct avec leur fournisseur.',
     stepsTitle: 'Comment nous travaillons',
     steps: [
       {
-        title: 'Vous passez commande',
-        desc: 'Indiquez-nous simplement les besoins de votre cuisine.',
+        title: 'Demandez votre accès',
+        desc: 'Si vous avez un restaurant ou un établissement de restauration, remplissez le formulaire ci-dessous. Nous vous contacterons pour gérer votre inscription et vous donner accès à notre plateforme privée de commandes.',
       },
       {
-        title: 'Nous la préparons',
-        desc: 'À la demande, avec la fraîcheur et le soin habituels.',
+        title: 'Passez vos commandes',
+        desc: 'Une fois votre compte activé, vous pourrez accéder à notre catalogue, sélectionner les produits dont vous avez besoin et nous envoyer vos commandes directement depuis la plateforme. Vous pourrez aussi consulter vos commandes précédentes et les renouveler à tout moment.',
       },
       {
-        title: 'Livraison ou retrait',
-        desc: 'Livraison directe dans votre restaurant ou retrait en boucherie.',
+        title: 'Nous le préparons pour vous',
+        desc: 'Nous recevons votre commande directement dans notre boucherie et nous nous chargeons de la préparer. Une fois prête, vous pourrez passer la récupérer dans notre établissement.',
       },
     ],
-    formTitle: 'Demander un compte pro',
-    formSubtitle: 'Laissez-nous les coordonnées de votre restaurant et nous vous contacterons.',
+    formTitle: 'Vous avez un restaurant ? Demandez votre accès.',
+    formSubtitle:
+      'Laissez-nous vos coordonnées et nous vous contacterons pour gérer votre inscription sur notre plateforme privée de commandes.',
+    guaranteeTitle: 'Garantie sanitaire pour votre cuisine',
+    guaranteeSubtitle:
+      'Nous sommes soumis à un audit externe d’hygiène et de sécurité alimentaire pour que votre établissement travaille en toute sérénité.',
+    guaranteeItems: [
+      {
+        label: 'Système APPCC / HACCP',
+        detail: 'Autocontrôle sanitaire et analyses périodiques (Règlement CE 852/2004).',
+      },
+      {
+        label: 'Contrôle des allergènes',
+        detail: 'Information transparente sur toutes nos préparations (Règlement UE 1169/2011).',
+      },
+      {
+        label: 'Traçabilité 100 % Halal',
+        detail: 'Fournisseurs certifiés et vérification quotidienne au comptoir.',
+      },
+    ],
     form: {
       name: 'Nom',
       namePlaceholder: 'Marc Laurent',
@@ -92,6 +115,7 @@ export const fr: TranslationDictionary = {
       phonePlaceholder: '+34 612 345 678',
       phoneError: 'Indiquez un numéro valide avec indicatif (ex. +34 612 345 678) ou 9 chiffres en Espagne.',
       zone: 'Zone',
+      otherZone: 'Autre zone de Majorque',
       restaurant: 'Restaurant',
       restaurantPlaceholder: 'Ex. Restaurant Al-Andalus',
       restaurantError: 'Indiquez le nom réel de votre établissement.',
@@ -107,6 +131,7 @@ export const fr: TranslationDictionary = {
       sending: 'Envoi en cours...',
       back: 'Retour',
       sentStatus: 'Demande envoyée avec succès. Nous vous contacterons très prochainement.',
+      closeNotice: 'Fermer l’avis',
       errorStatus: 'Impossible d’envoyer automatiquement. Réessayez ou utilisez Gmail.',
       openGmailWeb: 'Ouvrir dans Gmail Web ↗',
       mailSubjectPrefix: 'Compte pro restaurant',
@@ -118,6 +143,7 @@ export const fr: TranslationDictionary = {
     title: 'Ce que disent nos clients',
     onGoogleMaps: 'sur Google Maps',
     googleReviewLabel: 'Avis Google',
+    starsAria: '{rating} sur 5 étoiles',
     readMore: 'Lire plus d’avis',
     leaveReview: 'Laissez-nous un avis',
     prevAria: 'Faire défiler les avis à gauche',
@@ -137,6 +163,7 @@ export const fr: TranslationDictionary = {
     directAttention: 'Service direct',
     phone: 'Téléphone',
     email: 'E-mail',
+    address: 'Adresse',
   },
   location: {
     title: 'Où nous trouver ?',
@@ -168,7 +195,13 @@ export const fr: TranslationDictionary = {
         answer:
           'Appelez-nous directement, écrivez-nous sur WhatsApp ou envoyez un e-mail. Nous confirmons la disponibilité aussitôt et préparons votre commande.',
       },
+      {
+        question: 'Disposez-vous d’un contrôle sanitaire APPCC et d’informations sur les allergènes ?',
+        answer:
+          'Oui. Notre boucherie applique un système d’autocontrôle sanitaire APPCC (HACCP) audité selon le Règlement (CE) 852/2004 avec analyses périodiques des surfaces et produits, ainsi que la gestion des allergènes (Règlement UE 1169/2011).',
+      },
     ],
+    sanitaryNote: 'Hygiène APPCC (CE 852/2004) · Contrôle allergènes (UE 1169/2011)',
   },
   catalog: {
     titlePrefix: 'Nos coupes et',
@@ -180,6 +213,8 @@ export const fr: TranslationDictionary = {
     filterAria: 'Filtrer par catégorie',
     closeDetail: 'Fermer',
     consultWhatsapp: 'Demander sur WhatsApp',
+    moreCuts: 'Autres coupes de notre comptoir',
+    clearFilter: 'Tout voir',
     whatsappGreeting: 'Bonjour Asalam Halal, je souhaite vérifier la disponibilité au comptoir de',
     ctaTitle: 'Envie de commander ou une question ?',
     ctaSubtitle: 'Écrivez-nous directement sur WhatsApp ou envoyez-nous un e-mail.',

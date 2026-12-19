@@ -9,8 +9,8 @@ import { TextRoll } from '../components/ui/text-roll';
   title={`Aviso Legal — ${SITE.brandFullName}`}
   description={`Aviso legal y datos identificativos de ${SITE.brandFullName} en Palma de Mallorca.`}
 >
-  <article class="bg-paper py-12 sm:py-20">
-    <div class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
+  <article data-zone="legal-page" class="bg-paper py-12 sm:py-20">
+    <div data-zone="legal-sheet" class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
       <header class="flex flex-col gap-2.5 pb-6 border-b border-hairline">
         <span class="t-eyebrow text-gold">
           Información legal
@@ -31,7 +31,7 @@ import { TextRoll } from '../components/ui/text-roll';
           <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 pt-1 text-sm">
             <li><span class="text-ink-muted">Titular ({SITE.legalProvisional.legalForm}):</span> <strong class="font-medium text-ink">{SITE.legalProvisional.holderName}</strong></li>
             <li><span class="text-ink-muted">NIF / DNI:</span> <strong class="font-medium text-ink">{SITE.legalProvisional.taxId}</strong></li>
-            <li><span class="text-ink-muted">Domicilio:</span> <strong class="font-medium text-ink">{SITE.legalProvisional.city}</strong></li>
+            <li><span class="text-ink-muted">Domicilio:</span> <strong class="font-medium text-ink">{SITE.legalProvisional.address}</strong></li>
             <li><span class="text-ink-muted">Teléfono:</span> <a href={SITE.contact.provisionalPhoneHref} class="font-medium text-burgundy hover:underline">{SITE.contact.provisionalPhoneDisplay}</a></li>
             <li class="sm:col-span-2"><span class="text-ink-muted">Correo:</span> <a href={`mailto:${SITE.legalProvisional.email}`} class="font-medium text-burgundy hover:underline">{SITE.legalProvisional.email}</a></li>
           </ul>
@@ -42,16 +42,27 @@ import { TextRoll } from '../components/ui/text-roll';
             2. Objeto de la web
           </h2>
           <p>
-            Esta web tiene carácter informativo sobre nuestra carnicería halal en Palma de Mallorca, su selección de cortes y el servicio de atención a particulares y hostelería. No se realizan ventas ni pagos online a través del sitio.
+            Esta web tiene carácter informativo sobre nuestra carnicería halal en Palma de Mallorca, su selección de cortes, productos de tienda y el servicio de atención a particulares y hostelería. No se realizan ventas ni pagos online a través del sitio.
           </p>
         </section>
 
         <section class="py-7 flex flex-col gap-2.5">
           <h2 class="t-h3 text-ink">
-            3. Propiedad intelectual
+            3. Propiedad intelectual y desarrollo web
           </h2>
           <p>
-            © {new Date().getFullYear()} <strong>{SITE.brandFullName}</strong>. Todos los derechos reservados. Los textos, fotografías, diseño y signos distintivos de <strong>{SITE.brandName}</strong> pertenecen a su titular. No está permitida su reproducción o uso comercial sin autorización previa.
+            © {new Date().getFullYear()} <strong>{SITE.brandFullName}</strong>. Todos los derechos reservados. Los textos, fotografías, marca y signos distintivos de <strong>{SITE.brandName}</strong> pertenecen a su titular. No está permitida su reproducción o uso comercial sin autorización previa.
+          </p>
+          <p>
+            El diseño, la arquitectura digital y el respaldo técnico de este sitio web han sido desarrollados por{' '}
+            <a
+              href="https://mynextbymusa.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-burgundy hover:underline"
+            >
+              MYNEXT
+            </a>.
           </p>
         </section>
 
