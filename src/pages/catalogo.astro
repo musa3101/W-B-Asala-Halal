@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CatalogEcommerce from '../components/ui/CatalogEcommerce';
+import SectionDivider from '../components/SectionDivider.astro';
 import DotCount from '../components/ui/DotCount';
 import { MEAT_CATALOG } from '../data/catalog';
 import { SITE } from '../data/site';
@@ -22,4 +23,7 @@ import { SITE } from '../data/site';
     email={SITE.contact.email}
     whatsappIntl={SITE.testingWhatsApp.numberIntl}
   />
+
+  <!-- Separador Marruecos antes del footer -->
+  <SectionDivider class="pb-6" />
 </Layout>

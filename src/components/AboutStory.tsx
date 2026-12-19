@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useI18n } from '../i18n';
 import { TextRoll } from './ui/text-roll';
+import AppccSeal from './ui/AppccSeal';
 
 interface Props {
   tagline: string;
@@ -71,6 +72,7 @@ export default function AboutStory({ imageSrc, imageAlt }: Props) {
   return (
     <section
       id="nosotros"
+      data-zone="about"
       className="relative overflow-hidden bg-paper"
     >
       <div className="site-rail pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -92,6 +94,11 @@ export default function AboutStory({ imageSrc, imageAlt }: Props) {
               baseDelay={0.45}
               className="font-medium text-ink"
             />
+          </div>
+
+          {/* Sello vectorial APPCC limpio debajo del texto con aire antes de la foto en móvil */}
+          <div className="pt-3 pb-4 md:pb-0">
+            <AppccSeal variant="light" className="w-[92px] sm:w-[104px] h-auto" />
           </div>
         </div>
 

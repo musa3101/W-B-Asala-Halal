@@ -9,8 +9,8 @@ import { TextRoll } from '../components/ui/text-roll';
   title={`Política de Cookies — ${SITE.brandFullName}`}
   description={`Información sobre el uso de cookies y almacenamiento técnico en la web de ${SITE.brandFullName}.`}
 >
-  <article class="bg-paper py-12 sm:py-20">
-    <div class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
+  <article data-zone="legal-page" class="bg-paper py-12 sm:py-20">
+    <div data-zone="legal-sheet" class="max-w-3xl mx-auto px-5 sm:px-8 flex flex-col gap-8 sm:gap-10">
       <header class="flex flex-col gap-2.5 pb-6 border-b border-hairline">
         <span class="t-eyebrow text-gold">
           Información legal
@@ -29,7 +29,7 @@ import { TextRoll } from '../components/ui/text-roll';
             En cumplimiento del artículo 22.2 de la Ley 34/2002 (LSSI-CE) y las directrices de la AEPD, informamos de que la web de <strong>{SITE.brandFullName}</strong> <strong>no utiliza cookies publicitarias, de analítica ni de seguimiento</strong>.
           </p>
           <p>
-            Únicamente empleamos almacenamiento técnico local del navegador (<code>sessionStorage</code>) para recordar tu posición al volver atrás entre secciones, exento de consentimiento al ser estrictamente necesario para la navegación.
+            Únicamente empleamos almacenamiento técnico local del navegador: <code>sessionStorage</code> (para recordar tu posición al volver atrás entre secciones y mostrar la pantalla de bienvenida una sola vez por sesión) y <code>localStorage</code> (para conservar el idioma seleccionado), exentos de consentimiento al ser estrictamente necesarios para la navegación.
           </p>
         </section>
 

@@ -239,16 +239,22 @@ export default function WholesaleForm({ email }: Props) {
 
   const inputClass = (invalid?: boolean) =>
     cn(
-      'ws-input w-full h-11 px-3.5 bg-[#141110] border rounded-lg text-base sm:text-sm text-paper placeholder:text-paper/35 focus:outline-none transition-colors duration-150 appearance-none touch-manipulation',
+      'ws-input w-full h-10 sm:h-11 px-3 sm:px-3.5 bg-white border rounded-lg text-base sm:text-sm text-ink placeholder:text-ink-muted/50 focus:outline-none focus:ring-2 focus:ring-ink/10 transition-colors duration-150 appearance-none touch-manipulation',
       invalid
-        ? 'border-burgundy focus:border-burgundy'
-        : 'border-white/15 focus:border-white/45'
+        ? 'border-burgundy focus:border-burgundy focus:ring-burgundy/15'
+        : 'border-ink/25 hover:border-ink/40 focus:border-ink'
     );
 
-  const labelClass = 'text-sm font-medium text-paper';
+  const labelClass = 'text-xs sm:text-sm font-medium text-ink';
 
   return (
-    <form key={formKey} onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-5">
+    <form
+      key={formKey}
+      data-zone="wholesale-form-card"
+      onSubmit={handleSubmit}
+      noValidate
+      className="w-full rounded-2xl bg-[#FAF7F2] border-[1.5px] border-ink shadow-[0_14px_34px_rgba(22,18,17,0.08)] p-4 sm:p-8 flex flex-col gap-3.5 sm:gap-5"
+    >
       {/* Honeypot invisible anti-spam */}
       <input
         type="text"
@@ -261,7 +267,7 @@ export default function WholesaleForm({ email }: Props) {
         className="hidden"
       />
       {/* Nombre */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
         <label htmlFor="ws-name" className={labelClass}>
           {f.name}
         </label>
@@ -278,12 +284,12 @@ export default function WholesaleForm({ email }: Props) {
           className={inputClass(nameInvalid)}
         />
         {nameInvalid && (
-          <p id="ws-name-error" className="text-xs text-gold-light">{f.nameError}</p>
+          <p id="ws-name-error" className="text-xs font-medium text-burgundy">{f.nameError}</p>
         )}
       </div>
 
       {/* Email + nota discreta */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
         <label htmlFor="ws-email" className={labelClass}>
           {f.email}
         </label>
@@ -300,17 +306,17 @@ export default function WholesaleForm({ email }: Props) {
           className={inputClass(emailInvalid)}
         />
         {emailInvalid ? (
-          <p id="ws-email-error" className="text-xs text-gold-light">{f.emailError}</p>
+          <p id="ws-email-error" className="text-xs font-medium text-burgundy">{f.emailError}</p>
         ) : (
-          <p className="text-xs text-paper/50">
+          <p className="text-xs text-ink-muted">
             {f.emailPrivacy}
           </p>
         )}
       </div>
 
-      {/* Teléfono + Zona (1 col móvil, 2 cols tablet/desktop) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-2">
+      {/* Teléfono + Zona (2 cols compactas en móvil y desktop) */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+        <div className="flex flex-col gap-1.5 sm:gap-2">
           <label htmlFor="ws-phone" className={labelClass}>
             {f.phone}
           </label>
@@ -329,11 +335,11 @@ export default function WholesaleForm({ email }: Props) {
             className={inputClass(phoneInvalid)}
           />
           {phoneInvalid && (
-            <p id="ws-phone-error" className="text-xs text-gold-light">{f.phoneError}</p>
+            <p id="ws-phone-error" className="text-xs font-medium text-burgundy">{f.phoneError}</p>
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5 sm:gap-2">
           <label htmlFor="ws-zone" className={labelClass}>
             {f.zone}
           </label>
@@ -342,24 +348,24 @@ export default function WholesaleForm({ email }: Props) {
               id="ws-zone"
               value={zone}
               onChange={(e) => setZone(e.target.value)}
-              className="w-full h-11 ps-3.5 pe-9 bg-white/[0.08] border border-white/10 rounded-lg text-base sm:text-sm text-paper font-medium focus:outline-none focus:border-white/40 transition-colors duration-150 appearance-none cursor-pointer touch-manipulation"
+              className="w-full h-10 sm:h-11 ps-3 pe-8 sm:ps-3.5 sm:pe-9 bg-white border border-ink/25 hover:border-ink/40 rounded-lg text-base sm:text-sm text-ink font-medium focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 transition-colors duration-150 appearance-none cursor-pointer touch-manipulation"
             >
               {MALLORCA_ZONES.map((z) => (
-                <option key={z.value} value={z.value} className="bg-[#141110] text-paper">
-                  {z.label}
+                <option key={z.value} value={z.value} className="bg-white text-ink">
+                  {z.value === 'Otra zona de Mallorca' ? f.otherZone : z.label}
                 </option>
               ))}
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="size-4 text-paper/60 absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="size-4 text-ink-muted absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none"
             />
           </div>
         </div>
       </div>
 
       {/* Nombre del restaurante */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
         <label htmlFor="ws-restaurant" className={labelClass}>
           {f.restaurant}
         </label>
@@ -376,12 +382,12 @@ export default function WholesaleForm({ email }: Props) {
           className={inputClass(restaurantInvalid)}
         />
         {restaurantInvalid && (
-          <p id="ws-restaurant-error" className="text-xs text-gold-light">{f.restaurantError}</p>
+          <p id="ws-restaurant-error" className="text-xs font-medium text-burgundy">{f.restaurantError}</p>
         )}
       </div>
 
       {/* Dirección / Ubicación */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5 sm:gap-2">
         <label htmlFor="ws-address" className={labelClass}>
           {f.address}
         </label>
@@ -398,7 +404,7 @@ export default function WholesaleForm({ email }: Props) {
           className={inputClass(addressInvalid)}
         />
         {addressInvalid && (
-          <p id="ws-address-error" className="text-xs text-gold-light">{f.addressError}</p>
+          <p id="ws-address-error" className="text-xs font-medium text-burgundy">{f.addressError}</p>
         )}
       </div>
 
@@ -416,15 +422,15 @@ export default function WholesaleForm({ email }: Props) {
             onChange={(e) => setConsent(e.target.checked)}
             aria-invalid={consentInvalid || undefined}
             aria-describedby={consentInvalid ? 'ws-consent-error' : undefined}
-            className="mt-0.5 size-5 shrink-0 rounded border border-white/30 bg-transparent accent-[#B91C2C] cursor-pointer"
+            className="mt-0.5 size-5 shrink-0 rounded border border-ink/30 bg-white accent-[#6D0E18] cursor-pointer"
           />
-          <span className="text-xs sm:text-sm text-paper/85 leading-snug">
+          <span className="text-xs sm:text-sm text-ink/85 leading-snug">
             {f.consentPrefix}{' '}
             <a
               href="/privacidad"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gold-light underline underline-offset-4 hover:text-paper transition-colors"
+              className="text-burgundy underline underline-offset-4 hover:text-burgundy-dark transition-colors"
             >
               {f.consentLink}
             </a>
@@ -432,11 +438,11 @@ export default function WholesaleForm({ email }: Props) {
           </span>
         </label>
         {consentInvalid && (
-          <p id="ws-consent-error" className="text-xs text-gold-light">
+          <p id="ws-consent-error" className="text-xs font-medium text-burgundy">
             {f.consentError}
           </p>
         )}
-        <p className="text-[11px] leading-relaxed text-paper/45">
+        <p className="text-[11px] leading-relaxed text-ink-muted">
           {f.consentInfo}
         </p>
       </div>
@@ -456,23 +462,23 @@ export default function WholesaleForm({ email }: Props) {
           key={`sent-${formKey}`}
           role="status"
           aria-live="polite"
-          className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#0e2618] via-[#0d1f15] to-[#121614] border border-[#18A352]/50 shadow-[0_14px_34px_rgba(24,163,82,0.16)] px-4 py-4"
+          className="relative overflow-hidden rounded-xl bg-[#ECFDF5] border border-[#18A352]/40 shadow-[0_10px_28px_rgba(24,163,82,0.10)] px-4 py-4"
         >
           <div className="flex items-center gap-3.5">
             <span
               aria-hidden="true"
-              className="size-9 rounded-full bg-[#18A352]/20 border border-[#18A352]/50 text-[#34D399] flex items-center justify-center shrink-0"
+              className="size-9 rounded-full bg-[#18A352]/15 border border-[#18A352]/40 text-[#15803D] flex items-center justify-center shrink-0"
             >
               <Check className="size-4.5 stroke-[2.5]" />
             </span>
-            <p className="flex-1 text-xs sm:text-sm font-medium text-paper leading-relaxed">
+            <p className="flex-1 text-xs sm:text-sm font-medium text-[#0F2F1D] leading-relaxed">
               {f.sentStatus}
             </p>
             <button
               type="button"
               onClick={dismissSuccess}
-              aria-label="Cerrar aviso"
-              className="size-9 -me-1 rounded-full text-paper/60 hover:text-paper hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation"
+              aria-label={f.closeNotice}
+              className="size-9 -me-1 rounded-full text-[#0F2F1D]/60 hover:text-[#0F2F1D] hover:bg-[#18A352]/10 flex items-center justify-center shrink-0 transition-colors cursor-pointer touch-manipulation"
             >
               <X className="size-4" />
             </button>
@@ -480,7 +486,7 @@ export default function WholesaleForm({ email }: Props) {
           {/* Barra sutil de cuenta atrás de 20 segundos */}
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#18A352]/20"
+            className="absolute inset-x-0 bottom-0 h-[2.5px] bg-[#18A352]/15"
           >
             <div
               className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r from-[#18A352] to-[#34D399] motion-reduce:hidden"
@@ -493,10 +499,10 @@ export default function WholesaleForm({ email }: Props) {
       {status === 'error' && (
         <div
           role="alert"
-          className="rounded-lg bg-burgundy/15 border border-burgundy/40 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm text-paper/90"
+          className="rounded-lg bg-burgundy/8 border border-burgundy/30 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs sm:text-sm text-ink"
         >
           <div className="flex items-center gap-2">
-            <AlertCircle className="size-4 text-gold-light shrink-0" aria-hidden="true" />
+            <AlertCircle className="size-4 text-burgundy shrink-0" aria-hidden="true" />
             <span>{f.errorStatus}</span>
           </div>
           <LinkButton
@@ -504,9 +510,9 @@ export default function WholesaleForm({ email }: Props) {
             linkProps={{ target: '_blank', rel: 'noopener noreferrer' }}
             btnText={f.openGmailWeb}
             mobileText={f.openGmailWeb}
-            textColor="#CFA05C"
-            hoverColor="#F6F2EC"
-            clickedColor="#F6F2EC"
+            textColor="#6D0E18"
+            hoverColor="#4C0810"
+            clickedColor="#4C0810"
             className="text-xs sm:text-sm py-1 shrink-0"
           />
         </div>

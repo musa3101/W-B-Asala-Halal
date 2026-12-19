@@ -34,6 +34,7 @@ export interface TranslationDictionary {
     home: string;
     about: string;
     products: string;
+    store: string;
     contact: string;
     openMenu: string;
     closeMenu: string;
@@ -55,6 +56,8 @@ export interface TranslationDictionary {
     kicker: string;
     tagline: string;
     paragraphs: [string, string, string];
+    sanitaryTitle: string;
+    sanitaryDetail: string;
   };
   products: {
     kicker: string;
@@ -76,6 +79,7 @@ export interface TranslationDictionary {
     pageTitlePrefix: string;
     pageTitleAccent: string;
     pageSubtitle: string;
+    pageHeroSubtitle: string;
     stepsTitle: string;
     steps: [
       { title: string; desc: string },
@@ -84,6 +88,13 @@ export interface TranslationDictionary {
     ];
     formTitle: string;
     formSubtitle: string;
+    guaranteeTitle: string;
+    guaranteeSubtitle: string;
+    guaranteeItems: [
+      { label: string; detail: string },
+      { label: string; detail: string },
+      { label: string; detail: string },
+    ];
     form: {
       name: string;
       namePlaceholder: string;
@@ -96,6 +107,7 @@ export interface TranslationDictionary {
       phonePlaceholder: string;
       phoneError: string;
       zone: string;
+      otherZone: string;
       restaurant: string;
       restaurantPlaceholder: string;
       restaurantError: string;
@@ -111,6 +123,7 @@ export interface TranslationDictionary {
       sending: string;
       back: string;
       sentStatus: string;
+      closeNotice: string;
       errorStatus: string;
       openGmailWeb: string;
       mailSubjectPrefix: string;
@@ -121,6 +134,7 @@ export interface TranslationDictionary {
     title: string;
     onGoogleMaps: string;
     googleReviewLabel: string;
+    starsAria: string;
     readMore: string;
     leaveReview: string;
     prevAria: string;
@@ -140,6 +154,7 @@ export interface TranslationDictionary {
     directAttention: string;
     phone: string;
     email: string;
+    address: string;
   };
   location: {
     title: string;
@@ -154,7 +169,9 @@ export interface TranslationDictionary {
       { question: string; answer: string },
       { question: string; answer: string },
       { question: string; answer: string },
+      { question: string; answer: string },
     ];
+    sanitaryNote: string;
   };
   catalog: {
     titlePrefix: string;
@@ -166,6 +183,8 @@ export interface TranslationDictionary {
     filterAria: string;
     closeDetail: string;
     consultWhatsapp: string;
+    moreCuts: string;
+    clearFilter: string;
     whatsappGreeting: string;
     ctaTitle: string;
     ctaSubtitle: string;

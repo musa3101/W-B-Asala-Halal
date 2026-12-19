@@ -210,7 +210,7 @@ export default function ImmersiveFullscreenNav({
   brandFullName,
   links,
   transparentHeader = false,
-  overlayBg = '#101014',
+  overlayBg = '#2B070C',
   clipOrigin = 'left',
 }: ImmersiveNavProps) {
   const { locale, t, setLocale } = useI18n();
@@ -221,6 +221,8 @@ export default function ImmersiveFullscreenNav({
     { label: t.nav.home, href: '/#inicio' },
     { label: t.nav.about, href: '/#nosotros' },
     { label: t.nav.products, href: '/#productos' },
+    { label: t.footer.navCatalog, href: '/catalogo' },
+    { label: t.nav.store, href: '/mas-que-carne' },
     { label: t.nav.contact, href: '/#contacto' },
   ];
 
@@ -614,7 +616,7 @@ export default function ImmersiveFullscreenNav({
         </div>
       </header>
 
-      {/* Panel Fullscreen limpio y tranquilo (21st.dev #101014 + GSAP clip-path) */}
+      {/* Panel Fullscreen editorial en Burdeos Vino (#2B070C) + GSAP clip-path */}
       <nav
         ref={overlayRef}
         style={{ clipPath: closedInitial, backgroundColor: overlayBg }}
@@ -626,9 +628,9 @@ export default function ImmersiveFullscreenNav({
       >
         <div
           ref={linksWrapperRef}
-          className="flex min-h-[100dvh] w-full flex-col justify-between gap-8 px-6 sm:px-12 lg:px-24 pt-[calc(5.5rem+env(safe-area-inset-top))] pb-[calc(1.75rem+env(safe-area-inset-bottom))] text-white motion-reduce:opacity-100"
+          className="flex min-h-[100dvh] w-full flex-col justify-between gap-6 px-6 sm:px-12 lg:px-24 pt-[calc(5.25rem+env(safe-area-inset-top))] pb-[calc(1.75rem+env(safe-area-inset-bottom))] text-[#F5EDE2] motion-reduce:opacity-100"
         >
-          <div className="my-auto flex flex-col gap-1.5 sm:gap-2">
+          <div className="my-auto flex flex-col gap-1 sm:gap-1.5">
             {translatedLinks.map((link, index) => (
               <div
                 key={link.href}
@@ -636,7 +638,7 @@ export default function ImmersiveFullscreenNav({
                   linksRef.current[index] = el;
                 }}
                 style={{ opacity: 0, transform: 'translateY(30px)' }}
-                className="font-sans text-[2.5rem] sm:text-[3.5rem] lg:text-[4.25rem] font-normal tracking-tight text-white leading-[1.08]"
+                className="font-sans text-[2rem] sm:text-[2.9rem] lg:text-[3.6rem] font-normal tracking-tight text-[#F5EDE2] leading-[1.12]"
               >
                 <NavLinkHover
                   label={link.label}
@@ -653,7 +655,7 @@ export default function ImmersiveFullscreenNav({
           <div
             ref={ctaRef}
             style={{ opacity: 0, transform: 'translateY(16px)' }}
-            className="flex flex-col items-center text-center gap-6 pt-2 pb-1"
+            className="flex flex-col items-center text-center gap-5 pt-2 pb-1"
           >
             {/* Selector tipográfico editorial en móvil: 1 toque, área táctil 44x44px */}
             <div
@@ -696,17 +698,17 @@ export default function ImmersiveFullscreenNav({
             </div>
 
             <div className="flex flex-col items-center gap-3 w-full">
-              <p className="text-xs sm:text-sm text-white/60">
+              <p className="text-xs sm:text-sm text-[#F5EDE2]/70">
                 {t.nav.wholesaleQuestion}
               </p>
               <a
                 href="/mayoristas"
                 tabIndex={isOpen ? 0 : -1}
                 onClick={onCloseMenu}
-                className="inline-flex items-center justify-center gap-2.5 w-[min(100%,18.5rem)] min-h-[46px] px-7 py-2.5 rounded-full border-[1.5px] border-[#B91C2C] text-xs font-medium uppercase tracking-[0.14em] text-white hover:bg-[#B91C2C] active:scale-[0.98] transition-[background-color,color,transform] duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#101014]"
+                className="inline-flex items-center justify-center gap-2.5 w-[min(100%,18.5rem)] min-h-[46px] px-7 py-2.5 rounded-full border-[1.5px] border-[#CFA05C]/75 text-xs font-medium uppercase tracking-[0.14em] text-[#F5EDE2] hover:bg-[#CFA05C]/15 active:scale-[0.98] transition-[background-color,color,transform] duration-200 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CFA05C]"
               >
                 <span>{t.nav.wholesaleCta}</span>
-                <span aria-hidden="true" className="text-white rtl:rotate-180">→</span>
+                <span aria-hidden="true" className="rtl:rotate-180">→</span>
               </a>
             </div>
           </div>

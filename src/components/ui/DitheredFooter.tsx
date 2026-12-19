@@ -18,7 +18,7 @@ const STYLES = `
   position: absolute; top: 0; bottom: 0; left: 0;
   width: calc(100% + 360px);
   background: var(--df-accent);
-  opacity: 0.52;
+  opacity: 0.78;
   -webkit-mask-image: ${GRID}, ${DITHER};
   mask-image: ${GRID}, ${DITHER};
   -webkit-mask-size: 4px 4px, 360px 240px;
@@ -104,7 +104,7 @@ export default function DitheredFooter() {
   return (
     <footer
       className="overflow-hidden border-t border-white/10 bg-[#0d0b0a] text-paper"
-      style={{ '--df-accent': '#C1272D' } as CSSProperties}
+      style={{ '--df-accent': '#E63946' } as CSSProperties}
     >
       <style>{STYLES}</style>
 
@@ -198,7 +198,7 @@ export default function DitheredFooter() {
         <div ref={field} className="df-field">
           <div className="df-dots" />
         </div>
-        <p className="df-mark pointer-events-none absolute bottom-0 -mb-[0.12em] inset-x-0 text-center select-none font-display italic text-[clamp(2.5rem,14.6vw,12.5rem)] font-black leading-[0.82] tracking-[-0.025em] scale-y-[1.24] origin-bottom text-[#18A352] drop-shadow-[0_6px_26px_rgba(13,11,10,0.95)] whitespace-nowrap px-2">
+        <p className="df-mark pointer-events-none absolute bottom-0 -mb-[0.06em] inset-x-0 text-center select-none font-display italic text-[clamp(2.5rem,14.6vw,12.5rem)] font-black leading-[0.82] tracking-[-0.025em] scale-y-[1.42] sm:scale-y-[1.28] origin-bottom text-[#18A352] drop-shadow-[0_6px_26px_rgba(13,11,10,0.95)] whitespace-nowrap px-2">
           <span className="inline-block -translate-x-[0.20em]">
             Asalam Hala
             <span className="relative inline-block">

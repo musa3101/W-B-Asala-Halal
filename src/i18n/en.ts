@@ -12,6 +12,7 @@ export const en: TranslationDictionary = {
     home: 'Home',
     about: 'About us',
     products: 'Our cuts',
+    store: 'Our shop',
     contact: 'Contact',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -23,7 +24,7 @@ export const en: TranslationDictionary = {
   },
   hero: {
     title: 'Halal Butcher Shop in Palma de Mallorca',
-    subtitle: 'Halal craft and tradition since 2018',
+    subtitle: 'C/ Francesc Manuel de los Herreros, 15 · Palma',
   },
   ribbon: {
     ariaLabel: 'Carnicería Asalam Halal highlights',
@@ -42,6 +43,8 @@ export const en: TranslationDictionary = {
       'Today we serve both everyday home cooks and hospitality professionals, from local Mallorcan kitchens to Moroccan and specialty restaurants that rely on our cuts every week.',
       'We keep growing without ever losing sight of what brought us here: quality, warmth, and trust.',
     ],
+    sanitaryTitle: 'Audited APPCC / HACCP food safety control',
+    sanitaryDetail: 'Regulation (EC) 852/2004 · EU 1169/2011 allergen compliance',
   },
   products: {
     kicker: '02 · Our products',
@@ -60,26 +63,46 @@ export const en: TranslationDictionary = {
     teaserTitle: 'Own a restaurant?',
     teaserSubtitle: 'We prepare halal meat tailored to your kitchen’s exact specs.',
     teaserCta: 'Restaurant service',
-    pageTitlePrefix: 'Halal meat',
-    pageTitleAccent: 'for your kitchen.',
+    pageTitlePrefix: 'Halal meat for',
+    pageTitleAccent: 'restaurants and hospitality',
     pageSubtitle: 'Direct counter-to-kitchen service for restaurants and businesses across Palma.',
+    pageHeroSubtitle:
+      'A service designed for restaurants and hospitality professionals looking for halal meat and direct contact with their supplier.',
     stepsTitle: 'How we work',
     steps: [
       {
-        title: 'Send us your order',
-        desc: 'Message us with the cuts and specs your kitchen needs.',
+        title: 'Request your access',
+        desc: 'If you run a restaurant or hospitality business, fill in the form below. We will contact you to set up your account and give you access to our private ordering platform.',
       },
       {
-        title: 'We prepare it fresh',
-        desc: 'Cut to order with our signature freshness and care.',
+        title: 'Place your orders',
+        desc: 'Once your account is active, you can browse our catalogue, select the products you need, and send us your orders directly from the platform. You can also view previous orders and repeat them whenever you need.',
       },
       {
-        title: 'Delivery or pickup',
-        desc: 'Direct delivery to your restaurant or ready for collection in-store.',
+        title: 'We prepare it for you',
+        desc: 'We receive your order directly at our butcher shop and take care of preparing it. Once it is ready, you can stop by our shop to pick it up.',
       },
     ],
-    formTitle: 'Request an account',
-    formSubtitle: 'Leave your restaurant details and we will get back to you shortly.',
+    formTitle: 'Own a restaurant? Request your access.',
+    formSubtitle:
+      'Leave us your details and we will contact you to set up your account on our private ordering platform.',
+    guaranteeTitle: 'Food safety guarantee for your kitchen',
+    guaranteeSubtitle:
+      'We operate under an externally audited hygiene and food safety system so your restaurant can work with complete peace of mind.',
+    guaranteeItems: [
+      {
+        label: 'APPCC / HACCP System',
+        detail: 'Hygiene self-control and periodic lab checks (Regulation EC 852/2004).',
+      },
+      {
+        label: 'Allergen control',
+        detail: 'Clear allergen information across all house-made cuts (Regulation EU 1169/2011).',
+      },
+      {
+        label: '100% Halal Traceability',
+        detail: 'Certified suppliers and daily inspection at our counter and prep room.',
+      },
+    ],
     form: {
       name: 'Name',
       namePlaceholder: 'Alex Rivera',
@@ -92,6 +115,7 @@ export const en: TranslationDictionary = {
       phonePlaceholder: '+34 612 345 678',
       phoneError: 'Enter a valid phone number with country code (e.g. +34 612 345 678) or 9 Spanish digits.',
       zone: 'Area',
+      otherZone: 'Other area in Mallorca',
       restaurant: 'Restaurant',
       restaurantPlaceholder: 'e.g. Restaurant Al-Andalus',
       restaurantError: 'Please enter the real name of your restaurant.',
@@ -107,6 +131,7 @@ export const en: TranslationDictionary = {
       sending: 'Sending...',
       back: 'Go back',
       sentStatus: 'Request sent successfully. We will get back to you shortly.',
+      closeNotice: 'Close notice',
       errorStatus: 'Could not send automatically. Please try again or use Gmail.',
       openGmailWeb: 'Open in Gmail Web ↗',
       mailSubjectPrefix: 'Restaurant account',
@@ -118,6 +143,7 @@ export const en: TranslationDictionary = {
     title: 'What our customers say',
     onGoogleMaps: 'on Google Maps',
     googleReviewLabel: 'Google review',
+    starsAria: '{rating} out of 5 stars',
     readMore: 'Read more reviews',
     leaveReview: 'Leave us a review',
     prevAria: 'Scroll reviews left',
@@ -137,6 +163,7 @@ export const en: TranslationDictionary = {
     directAttention: 'Direct service',
     phone: 'Phone',
     email: 'Email',
+    address: 'Address',
   },
   location: {
     title: 'Where to find us',
@@ -168,7 +195,13 @@ export const en: TranslationDictionary = {
         answer:
           'Call us directly, message us on WhatsApp, or send an email. We confirm counter availability right away and have your order ready for you.',
       },
+      {
+        question: 'Do you have APPCC / HACCP food safety and allergen controls?',
+        answer:
+          'Yes. We operate an externally audited APPCC (HACCP) food hygiene system under Regulation (EC) 852/2004 with periodic surface and product testing, alongside EU 1169/2011 allergen control on all house-made items.',
+      },
     ],
+    sanitaryNote: 'APPCC Hygiene (EC 852/2004) · Allergen Control (EU 1169/2011)',
   },
   catalog: {
     titlePrefix: 'Our cuts &',
@@ -180,6 +213,8 @@ export const en: TranslationDictionary = {
     filterAria: 'Filter by category',
     closeDetail: 'Close details',
     consultWhatsapp: 'Ask on WhatsApp',
+    moreCuts: 'More cuts from our counter',
+    clearFilter: 'View all',
     whatsappGreeting: 'Hello Asalam Halal, I would like to check counter availability for',
     ctaTitle: 'Want to place an order or have a question?',
     ctaSubtitle: 'Message us directly on WhatsApp or send us an email.',

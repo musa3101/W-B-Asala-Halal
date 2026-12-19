@@ -49,7 +49,7 @@ export default function HospitalityShowcase({
 
   if (isPage) {
     return (
-      <section aria-labelledby="hosteleria-title-page" className="bg-paper text-ink">
+      <section data-zone="wholesale-hero" aria-labelledby="hosteleria-title-page" className="bg-paper text-ink">
         {/* Título limpio fuera de la foto, justo debajo del header */}
         <motion.div
           variants={container}
@@ -99,9 +99,9 @@ export default function HospitalityShowcase({
           >
             <motion.p
               variants={item}
-              className="t-lead text-paper/90 max-w-[42ch]"
+              className="t-lead text-paper/90 max-w-[46ch]"
             >
-              {t.hospitality.pageSubtitle}
+              {t.hospitality.pageHeroSubtitle}
             </motion.p>
           </motion.div>
         </div>
@@ -112,6 +112,7 @@ export default function HospitalityShowcase({
   return (
     <section
       id="mayoristas"
+      data-zone="hospitality-teaser"
       aria-labelledby="hosteleria-title"
       className="bg-paper text-ink pt-10 sm:pt-14 lg:pt-16"
     >

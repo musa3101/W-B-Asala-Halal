@@ -12,6 +12,7 @@ export const es: TranslationDictionary = {
     home: 'Inicio',
     about: 'Sobre nosotros',
     products: 'Nuestro producto',
+    store: 'Nuestra tienda',
     contact: 'Contacto',
     openMenu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
@@ -23,7 +24,7 @@ export const es: TranslationDictionary = {
   },
   hero: {
     title: 'Carnicería Halal en Palma de Mallorca',
-    subtitle: 'Tradición y corte halal desde 2018',
+    subtitle: 'C/ Francesc Manuel de los Herreros, 15 · Palma',
   },
   ribbon: {
     ariaLabel: 'Información destacada de Carnicería Asalam Halal',
@@ -42,6 +43,8 @@ export const es: TranslationDictionary = {
       'Hoy atendemos tanto a particulares como a restaurantes y profesionales de la hostelería, desde establecimientos locales mallorquines hasta restaurantes de cocina marroquí y otras especialidades que confían en nuestros productos.',
       'Seguimos creciendo sin perder de vista aquello que nos trajo hasta aquí: calidad, cercanía y confianza.',
     ],
+    sanitaryTitle: 'Autocontrol sanitario APPCC auditado',
+    sanitaryDetail: 'Reglamento (CE) 852/2004 · Control de alérgenos UE 1169/2011',
   },
   products: {
     kicker: '02 · Nuestros productos',
@@ -60,26 +63,46 @@ export const es: TranslationDictionary = {
     teaserTitle: '¿Tienes un restaurante?',
     teaserSubtitle: 'Te preparamos la carne halal como la pide tu cocina.',
     teaserCta: 'Servicio para restaurantes',
-    pageTitlePrefix: 'Carne halal',
-    pageTitleAccent: 'para tu cocina.',
+    pageTitlePrefix: 'Carne halal para',
+    pageTitleAccent: 'restaurantes y hostelería',
     pageSubtitle: 'Trato directo desde nuestra carnicería para restaurantes y negocios de Palma.',
+    pageHeroSubtitle:
+      'Un servicio pensado para restaurantes y profesionales de hostelería que buscan carne halal y un trato directo con su proveedor.',
     stepsTitle: 'Cómo trabajamos',
     steps: [
       {
-        title: 'Nos envías tu pedido',
-        desc: 'Nos escribes con lo que necesite tu cocina.',
+        title: 'Solicita tu acceso',
+        desc: 'Si tienes un restaurante o negocio de hostelería, rellena el formulario que encontrarás a continuación. Nos pondremos en contacto contigo para gestionar tu alta y facilitarte el acceso a nuestra plataforma privada de pedidos.',
       },
       {
-        title: 'Lo preparamos',
-        desc: 'Al momento, con la frescura y el cuidado de siempre.',
+        title: 'Realiza tus pedidos',
+        desc: 'Una vez tengas tu cuenta, podrás acceder a nuestro catálogo, seleccionar los productos que necesitas y enviarnos tus pedidos directamente desde la plataforma. También podrás consultar tus pedidos anteriores y repetirlos cuando lo necesites.',
       },
       {
-        title: 'Te lo llevamos o vienes',
-        desc: 'Entrega directa en tu restaurante o recogida en la carnicería.',
+        title: 'Lo preparamos para ti',
+        desc: 'Recibimos tu pedido directamente en nuestra carnicería y nos encargamos de prepararlo. Una vez esté listo, podrás pasar a recogerlo en nuestro establecimiento.',
       },
     ],
-    formTitle: 'Solicita tu alta',
-    formSubtitle: 'Déjanos los datos de tu restaurante y nos pondremos en contacto contigo.',
+    formTitle: '¿Tienes un restaurante? Solicita tu acceso.',
+    formSubtitle:
+      'Déjanos tus datos y nos pondremos en contacto contigo para gestionar tu alta en nuestra plataforma privada de pedidos.',
+    guaranteeTitle: 'Garantía sanitaria para tu cocina',
+    guaranteeSubtitle:
+      'Cumplimos con auditoría externa de higiene y seguridad alimentaria para que tu restaurante trabaje con total tranquilidad.',
+    guaranteeItems: [
+      {
+        label: 'Sistema APPCC',
+        detail: 'Autocontrol higiénico-sanitario y análisis periódicos (Reglamento CE 852/2004).',
+      },
+      {
+        label: 'Control de alérgenos',
+        detail: 'Información transparente en todos nuestros elaborados (Reglamento UE 1169/2011).',
+      },
+      {
+        label: 'Trazabilidad 100% Halal',
+        detail: 'Proveedores certificados y verificación diaria en mostrador y obrador.',
+      },
+    ],
     form: {
       name: 'Nombre',
       namePlaceholder: 'Carlos Martínez',
@@ -92,6 +115,7 @@ export const es: TranslationDictionary = {
       phonePlaceholder: '+34 612 345 678',
       phoneError: 'Introduce un teléfono válido con prefijo (ej. +34 612 345 678) o 9 dígitos en España.',
       zone: 'Zona',
+      otherZone: 'Otra zona de Mallorca',
       restaurant: 'Restaurante',
       restaurantPlaceholder: 'Ej. Restaurante Al-Andalus',
       restaurantError: 'Introduce el nombre real de tu restaurante.',
@@ -107,6 +131,7 @@ export const es: TranslationDictionary = {
       sending: 'Enviando...',
       back: 'Volver atrás',
       sentStatus: 'Solicitud enviada correctamente. Nos pondremos en contacto contigo muy pronto.',
+      closeNotice: 'Cerrar aviso',
       errorStatus: 'No se pudo enviar automáticamente. Puedes intentarlo de nuevo o enviarlo por Gmail.',
       openGmailWeb: 'Abrir en Gmail Web ↗',
       mailSubjectPrefix: 'Alta restaurante',
@@ -118,6 +143,7 @@ export const es: TranslationDictionary = {
     title: 'Qué dicen nuestros clientes',
     onGoogleMaps: 'en Google Maps',
     googleReviewLabel: 'Reseña en Google',
+    starsAria: '{rating} de 5 estrellas',
     readMore: 'Leer más reseñas',
     leaveReview: 'Ponnos una reseña',
     prevAria: 'Deslizar reseñas a la izquierda',
@@ -137,6 +163,7 @@ export const es: TranslationDictionary = {
     directAttention: 'Atención directa',
     phone: 'Teléfono',
     email: 'Correo',
+    address: 'Dirección',
   },
   location: {
     title: '¿Dónde estamos?',
@@ -168,7 +195,13 @@ export const es: TranslationDictionary = {
         answer:
           'Puedes llamarnos directamente, escribirnos por WhatsApp o enviarnos un correo. Te confirmamos disponibilidad al momento y te lo dejamos preparado.',
       },
+      {
+        question: '¿Contáis con control sanitario APPCC e información de alérgenos?',
+        answer:
+          'Sí. Disponemos de un sistema de autocontrol higiénico-sanitario APPCC auditado (Reglamento CE 852/2004) con análisis periódicos de instalaciones y superficies, además de control de alérgenos conforme al Reglamento (UE) 1169/2011 en todos nuestros elaborados.',
+      },
     ],
+    sanitaryNote: 'Higiene APPCC (CE 852/2004) · Control de alérgenos (UE 1169/2011)',
   },
   catalog: {
     titlePrefix: 'Nuestros cortes y',
@@ -180,6 +213,8 @@ export const es: TranslationDictionary = {
     filterAria: 'Filtrar por categoría',
     closeDetail: 'Cerrar detalle',
     consultWhatsapp: 'Consultar por WhatsApp',
+    moreCuts: 'Más cortes de nuestro mostrador',
+    clearFilter: 'Ver todas',
     whatsappGreeting: 'Hola Asalam Halal, quería consultar disponibilidad en mostrador de',
     ctaTitle: '¿Quieres hacer un pedido o tienes alguna duda?',
     ctaSubtitle: 'Escríbenos directamente por WhatsApp o mándanos un correo.',
